@@ -137,8 +137,12 @@ Deno.serve(async (req) => {
 
   const ev = JSON.parse(body);
   const s = ev.data?.object ?? {};
-  const orderId = s.metadata?.order_id ?? s.client_reference_id;
-  if (!orderId) return new Response("ignored");
+  // Nur Bestellungen dieses Shops (metadata.order_id + Eintrag in gs_orders); andere Stripe-Zahlungen
+  // auf demselben Konto (z. B. firstvoucher) werden ignoriert.
+  const orderId = String(s.metadata?.order_id ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(orderId)) return new Response("ignored");
+  const { data: known } = await db.from("gs_orders").select("id").eq("id", orderId).maybeSingle();
+  if (!known) return new Response("ignored");
 
   if (ev.type === "checkout.session.expired") {
     await db.from("gs_orders").update({ status: "expired" }).eq("id", orderId).eq("status", "pending");
