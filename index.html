@@ -146,7 +146,7 @@ input[type=checkbox]{accent-color:var(--red)}
           <span class="dtxt"><b id="photoName">Foto hochladen</b><span id="photoHint">Hier klicken oder Bild hineinziehen. JPG, PNG oder HEIC, bis 10 MB.</span></span>
         </label>
         <button type="button" id="photoDel" class="del" hidden>Foto entfernen</button>
-        <div class="hint">Das Foto erscheint rechts auf dem Gutschein. Ohne Foto zeigen wir unsere Pho‑Schale.</div>
+        <div class="hint">Das Foto erscheint rechts auf dem Gutschein. Ohne Foto zeigen wir ein festliches Standardbild.</div>
       </div>
       <div><label class="l" for="msg">Persönlicher Gruß</label><textarea id="msg" rows="3" maxlength="140">Alles Gute zum Geburtstag! Lass es dir schmecken.</textarea><div class="hint" id="msgCount"></div></div>
       <div class="row2">
@@ -216,7 +216,7 @@ function card(){
   <rect width="640" height="400" fill="#1F1915"/>
   <g fill="#3A3029">${Array.from({length:14},(_,i)=>`<circle cx="${520+ (i%2)*30}" cy="${i*30}" r="2.5"/>`).join('')}</g>
   <path d="M0 330 Q160 300 320 340 T640 320 V400 H0z" fill="#2A221D"/>
-  ${photo?`<defs><clipPath id="pc"><rect x="340" y="28" width="272" height="344" rx="14"/></clipPath></defs><image href="${photo}" x="340" y="28" width="272" height="344" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)"/>`:bowl}
+  ${photo?`<defs><clipPath id="pc"><rect x="340" y="28" width="272" height="344" rx="14"/></clipPath></defs><image href="${photo}" x="340" y="28" width="272" height="344" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)"/>`:`<defs><clipPath id="pc"><rect x="340" y="28" width="272" height="344" rx="14"/></clipPath></defs><image href="img/default.jpg" x="340" y="28" width="272" height="344" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)"/>`}
   <svg x="36" y="30" width="104" height="53" color="#F68712"><use href="#vbLogo"/></svg>
   <text x="150" y="76" fill="#AA9D92" font-family="Figtree" font-size="14">Potsdamer Platz</text>
   <text x="36" y="168" fill="#F5CF4F" font-family="Bagel Fat One" font-size="68">${esc(eur(amount).replace(',00',''))}</text>
