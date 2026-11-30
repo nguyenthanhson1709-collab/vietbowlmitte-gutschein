@@ -1,9 +1,9 @@
 # Erzeugt /impressum, /agb, /widerruf, /datenschutz für gutschein.vietbowlmitte.de
 import os, re, html
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GF   = os.environ.get("GF",   "")          # Geschäftsführer
-REG  = os.environ.get("REG",  "")          # z. B. Amtsgericht Charlottenburg, HRB 123456 B
-UST  = os.environ.get("UST",  "")
+GF   = os.environ.get("GF",   "Nguyen Thanh Son")          # Geschäftsführer
+REG  = os.environ.get("REG",  "Amtsgericht Charlottenburg, HRB 279968 B")          # z. B. Amtsgericht Charlottenburg, HRB 123456 B
+UST  = os.environ.get("UST",  "DE459496950")
 ADDR = os.environ.get("ADDR", "Marlene-Dietrich-Platz 1, 10785 Berlin")
 STAND = "30.11.2026"
 ph = lambda v, label: html.escape(v) if v else f'<mark>[{label}]</mark>'
