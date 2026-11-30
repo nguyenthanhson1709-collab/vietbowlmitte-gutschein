@@ -102,6 +102,12 @@ footer a{color:inherit}
 .vf span{position:absolute;left:8%;right:8%;height:3px;background:var(--red);top:10%;animation:sc 1.4s ease-in-out infinite alternate}
 @keyframes sc{to{top:88%}}
 @media(prefers-reduced-motion:reduce){.vf span{animation:none;top:50%}}
+.motifs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.motifs button{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer;text-align:center}
+.motifs img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;border:2px solid var(--line);transition:border-color .15s,transform .15s}
+.motifs button:hover img{border-color:var(--muted)}
+.motifs button[aria-checked="true"] img{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.motifs button[aria-checked="true"]{color:var(--red)}
 .drop{position:relative;display:flex;align-items:center;gap:14px;padding:14px;border:2px dashed var(--red);border-radius:14px;background:var(--panel);cursor:pointer}
 .drop:hover,.drop.over{background:#3A2A1C}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -130,7 +136,7 @@ input[type=checkbox]{accent-color:var(--red)}
   <section class="band"><div class="wrap shop">
     <div class="stick">
       <h1>Gutschein</h1>
-      <p class="lead">Betrag wählen, Foto und Gruß hinzufügen, mit Karte bezahlen. Der Gutschein kommt sofort als PDF per E‑Mail.</p>
+      <p class="lead">Betrag wählen, Motiv oder Foto und Gruß hinzufügen, mit Karte bezahlen. Der Gutschein kommt sofort als PDF per E‑Mail.</p>
       <div class="card" aria-label="Vorschau des Gutscheins"><svg id="cardSvg" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice"></svg></div>
       <div class="facts">
         <div><b>Sofort per E‑Mail</b>PDF mit QR‑Code</div>
@@ -148,15 +154,19 @@ input[type=checkbox]{accent-color:var(--red)}
           <div class="err" id="amtErr" hidden>Bitte einen Betrag zwischen 10 und 500 € eingeben.</div>
         </div>
       </fieldset>
+      <fieldset>
+        <legend>Motiv</legend>
+        <div class="motifs" id="motifs" role="radiogroup" aria-label="Motiv"></div>
+      </fieldset>
       <div>
-        <span class="l">Eigenes Foto (optional)</span>
+        <span class="l">Oder eigenes Foto (optional)</span>
         <label class="drop" id="drop" for="photo">
           <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic">
           <span class="thumb" id="thumb"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg></span>
           <span class="dtxt"><b id="photoName">Foto hochladen</b><span id="photoHint">Hier klicken oder Bild hineinziehen. JPG, PNG oder HEIC, bis 10 MB.</span></span>
         </label>
         <button type="button" id="photoDel" class="del" hidden>Foto entfernen</button>
-        <div class="hint">Das Foto erscheint vollständig rechts und läuft nach links weich in die Karte aus. Ohne Foto zeigen wir ein festliches Bild mit Sektgläsern.</div>
+        <div class="hint">Ihr Foto ersetzt das Motiv. Es erscheint vollständig rechts und läuft nach links weich in die Karte aus.</div>
       </div>
       <div><label class="l" for="msg">Persönlicher Gruß</label><textarea id="msg" rows="3" maxlength="140" placeholder="Alles Gute zum Geburtstag! Lass es dir schmecken."></textarea><div class="hint" id="msgCount"></div></div>
       <div class="row2">
@@ -244,13 +254,29 @@ function chips(){
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;amount=+b.dataset.v;$('custom').value='';$('amtErr').hidden=true;chips();card()});
 $('custom').addEventListener('input',e=>{const v=parseInt(e.target.value.replace(/\D/g,''),10);const ok=v>=10&&v<=500;$('amtErr').hidden=ok||!e.target.value;if(ok){amount=v}chips();card()});
 ['msg'].forEach(id=>$(id).addEventListener('input',card));
+const MOTIFS=[
+  {k:'standard',n:'Standard',g:'Lass es dir schmecken!'},
+  {k:'geburtstag',n:'Geburtstag',g:'Alles Gute zum Geburtstag! Lass es dir schmecken.'},
+  {k:'weihnachten',n:'Weihnachten',g:'Frohe Weihnachten und guten Appetit!'},
+  {k:'fuer-dich',n:'Für dich',g:'Für dich, einfach so. Lass es dir schmecken!'},
+  {k:'glueckwunsch',n:'Glückwunsch',g:'Herzlichen Glückwunsch! Darauf stoßen wir an.'},
+  {k:'dankeschoen',n:'Dankeschön',g:'Danke für alles! Lass es dir schmecken.'},
+];
+let motif='standard';const motifCache={};
+function motifs(){$('motifs').innerHTML=MOTIFS.map(m=>`<button type="button" role="radio" data-k="${m.k}" aria-checked="${!photo&&m.k===motif}"><img src="img/motive/${m.k}-t.jpg" alt="" loading="lazy" width="480" height="320">${m.n}</button>`).join('')}
+async function pickMotif(k){motif=k;const m=MOTIFS.find(x=>x.k===k);$('msg').placeholder=m.g;motifs();
+  try{photoCard=motifCache[k]||(motifCache[k]=await compose(`img/motive/${k}.jpg`))}catch{photoCard=null}
+  if(motif===k&&!photo)card()}
+$('motifs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(photo)clearPhoto();pickMotif(b.dataset.k)});
 const NOPHOTO=$('thumb').innerHTML;
-function setPhoto(f){if(!f)return;if(!/^image\//.test(f.type)&&!/\.heic$/i.test(f.name)){$('photoHint').textContent='Bitte eine Bilddatei wählen.';return}if(f.size>10e6){$('photoHint').textContent='Datei ist größer als 10 MB.';return}const r=new FileReader();r.onload=()=>{photo=r.result;$('thumb').innerHTML='';const im=new Image();im.src=photo;im.alt='';$('thumb').append(im);$('photoName').textContent=f.name;$('photoHint').textContent='Zum Ändern erneut klicken.';$('photoDel').hidden=false;compose(photo).then(d=>{photoCard=d;card()},()=>{$('photoHint').textContent='Das Foto konnte nicht gelesen werden. Bitte JPG oder PNG wählen.'})};r.readAsDataURL(f)}
+function setPhoto(f){if(!f)return;if(!/^image\//.test(f.type)&&!/\.heic$/i.test(f.name)){$('photoHint').textContent='Bitte eine Bilddatei wählen.';return}if(f.size>10e6){$('photoHint').textContent='Datei ist größer als 10 MB.';return}const r=new FileReader();r.onload=()=>{photo=r.result;$('thumb').innerHTML='';const im=new Image();im.src=photo;im.alt='';$('thumb').append(im);$('photoName').textContent=f.name;$('photoHint').textContent='Zum Ändern erneut klicken.';$('photoDel').hidden=false;compose(photo).then(d=>{photoCard=d;motifs();card()},()=>{$('photoHint').textContent='Das Foto konnte nicht gelesen werden. Bitte JPG oder PNG wählen.'})};r.readAsDataURL(f)}
 $('photo').addEventListener('change',e=>setPhoto(e.target.files[0]));
 ['dragenter','dragover'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')}));
 ['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,()=>$('drop').classList.remove('over')));
 $('drop').addEventListener('drop',e=>{e.preventDefault();setPhoto(e.dataTransfer.files[0])});
-$('photoDel').addEventListener('click',()=>{photo=null;photoCard=null;$('photo').value='';$('thumb').innerHTML=NOPHOTO;$('photoName').textContent='Foto hochladen';$('photoHint').textContent='Hier klicken oder Bild hineinziehen. JPG, PNG oder HEIC, bis 10 MB.';$('photoDel').hidden=true;card()});
+function clearPhoto(){photo=null;$('photo').value='';$('thumb').innerHTML=NOPHOTO;$('photoName').textContent='Foto hochladen';$('photoHint').textContent='Hier klicken oder Bild hineinziehen. JPG, PNG oder HEIC, bis 10 MB.';$('photoDel').hidden=true}
+$('photoDel').addEventListener('click',()=>{clearPhoto();pickMotif(motif)});
+motifs();pickMotif('standard');
 $('gift').addEventListener('change',e=>{$('giftBox').hidden=!e.target.checked});
 const API='https://ctjttdnkauhnybfnxgef.supabase.co/functions/v1/gs-checkout';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0anR0ZG5rYXVobnliZm54Z2VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTYyMTQsImV4cCI6MjExMTA5MjIxNH0.PkVaUZ-S6ebQRRCge5SuI_4TMPCeKzvHsS0MR8sA040';
