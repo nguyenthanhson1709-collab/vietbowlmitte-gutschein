@@ -123,7 +123,7 @@ input[type=checkbox]{accent-color:var(--red)}
       <div class="facts">
         <div><b>Sofort per E‑Mail</b>PDF mit QR‑Code</div>
         <div><b>Teilweise einlösbar</b>Restbetrag bleibt gültig</div>
-        <div><b>2 Jahre gültig</b>bis 30.11.2028</div>
+        <div><b>2 Jahre gültig</b>bis <span id="validTxt"></span></div>
       </div>
     </div>
 
@@ -185,6 +185,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const presets=[25,50,75,100,150,200];
 let amount=50;let photo=null;
+const VALID=(()=>{const d=new Date();d.setFullYear(d.getFullYear()+2);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'})})();
+$('validTxt').textContent=VALID;
 
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 seed=7;let qr='';for(let y=0;y<11;y++)for(let x=0;x<11;x++){const fin=(x<3&&y<3)||(x>7&&y<3)||(x<3&&y>7);if(fin||rnd()>.5)qr+=`<rect x="${x*6}" y="${y*6}" width="6" height="6"/>`}
@@ -220,8 +222,8 @@ function card(){
   <text x="36" y="168" fill="#F5CF4F" font-family="Bagel Fat One" font-size="68">${esc(eur(amount).replace(',00',''))}</text>
   <foreignObject x="36" y="186" width="248" height="116"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#F4ECE5;font:600 19px/1.3 Figtree,sans-serif;overflow:hidden;max-height:112px">${esc(msg)}</div></foreignObject>
   <g transform="translate(36,322)"><rect x="-6" y="-6" width="78" height="78" rx="6" fill="#fff"/><g fill="#1c1414">${qr}</g></g>
-  <text x="124" y="356" fill="#F68712" font-family="Figtree" font-weight="800" font-size="18" letter-spacing="1">VBM-7K4Q-29TX</text>
-  <text x="124" y="378" fill="#AA9D92" font-family="Figtree" font-size="12">Gültig bis 30.11.2028</text>`;
+  <text x="124" y="356" fill="#F68712" font-family="Figtree" font-weight="800" font-size="18" letter-spacing="1">VBM-XXXX-XXXX</text>
+  <text x="124" y="378" fill="#AA9D92" font-family="Figtree" font-size="12">Gültig bis ${VALID}</text>`;
   $('payBtn').textContent='Weiter zur Zahlung · '+eur(amount);
   $('pbAmt').textContent=eur(amount);
   $('msgCount').textContent=$('msg').value.length+' / 140 Zeichen';
