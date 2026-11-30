@@ -1,5 +1,5 @@
 // Gutschein-PDF (A4), gleiches Design wie gutschein.vietbowlmitte.de:
-// dunkler Kopf mit Logo, Karte mit Betrag, Gruß, QR-Code + Code unten links, Kundenfoto rechts oder Sektgläser als Kartenhintergrund.
+// dunkler Kopf mit Logo, Karte mit Betrag, Gruß, QR-Code + Code unten links, Kundenfoto oder Sektgläser als Kartenhintergrund.
 import { PDFDocument, rgb, StandardFonts, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } from "npm:pdf-lib@1.17.1";
 import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
 import QRCode from "npm:qrcode@1.5.3";
@@ -87,8 +87,12 @@ export async function buildVoucherPdf(v: VoucherPdf): Promise<Uint8Array> {
   // ---------- Karte ----------
   const cx = M, cw = W - 2 * M, ctop = H - 118, cbot = H - bandH;
   p.drawRectangle({ x: cx, y: cbot, width: cw, height: ctop - cbot, color: C.card, borderColor: C.line, borderWidth: 0.8 });
-  // Ohne Kundenfoto: Sektgläser als Hintergrund über die ganze Karte, links in die Kartenfarbe auslaufend
-  if (!v.photo) drawCover(await doc.embedJpg(await defaultImage()), cx, cbot, cw, ctop - cbot, "right");
+  // Kartenhintergrund über die ganze Karte, links in die Kartenfarbe auslaufend:
+  // Kundenfoto (im Browser schon als 1280×800 mit Verlauf aufbereitet) oder die Sektgläser
+  const bgImg = v.photo
+    ? (v.photo.type === "png" ? await doc.embedPng(v.photo.bytes) : await doc.embedJpg(v.photo.bytes))
+    : await doc.embedJpg(await defaultImage());
+  drawCover(bgImg, cx, cbot, cw, ctop - cbot, "right");
   const pad = 28;
   const amt = euro(v.value).replace(",00", "");
   text(amt, cx + pad, ctop - pad - 50, 54, F.display, C.gold);
@@ -104,12 +108,6 @@ export async function buildVoucherPdf(v: VoucherPdf): Promise<Uint8Array> {
     p.drawRectangle({ x: qx + 6 + c * cell, y: qy + qrBox - 6 - (r + 1) * cell, width: cell + 0.05, height: cell + 0.05, color: C.bg });
   text(v.code, qx + qrBox + 12, qy + 30, 13, F.bold, C.orange);
   text(`Gültig bis ${dmy(v.validUntil)}`, qx + qrBox + 12, qy + 15, 8.5, F.reg, C.soft);
-
-  // Kundenfoto rechts
-  if (v.photo) {
-    const img = v.photo.type === "png" ? await doc.embedPng(v.photo.bytes) : await doc.embedJpg(v.photo.bytes);
-    drawCover(img, cx + cw - pad - 210, cbot + pad, 210, ctop - cbot - 2 * pad, "center");
-  }
 
   // ---------- Oranger Streifen ----------
   p.drawRectangle({ x: 0, y: H - bandH - 8.5, width: W, height: 8.5, color: C.orange });

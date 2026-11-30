@@ -144,7 +144,7 @@ input[type=checkbox]{accent-color:var(--red)}
           <span class="dtxt"><b id="photoName">Foto hochladen</b><span id="photoHint">Hier klicken oder Bild hineinziehen. JPG, PNG oder HEIC, bis 10 MB.</span></span>
         </label>
         <button type="button" id="photoDel" class="del" hidden>Foto entfernen</button>
-        <div class="hint">Das Foto erscheint rechts auf dem Gutschein. Ohne Foto zeigen wir ein festliches Bild mit Sektgläsern.</div>
+        <div class="hint">Das Foto erscheint vollständig rechts und läuft nach links weich in die Karte aus. Ohne Foto zeigen wir ein festliches Bild mit Sektgläsern.</div>
       </div>
       <div><label class="l" for="msg">Persönlicher Gruß</label><textarea id="msg" rows="3" maxlength="140" placeholder="Alles Gute zum Geburtstag! Lass es dir schmecken."></textarea><div class="hint" id="msgCount"></div></div>
       <div class="row2">
@@ -184,7 +184,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const presets=[25,50,75,100,150,200];
-let amount=50;let photo=null;
+let amount=50;let photo=null;let photoCard=null;
 const VALID=(()=>{const d=new Date();d.setFullYear(d.getFullYear()+2);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'})})();
 $('validTxt').textContent=VALID;
 
@@ -214,9 +214,7 @@ function card(){
   const msg=$('msg').value.trim()||$('msg').placeholder;
   $('cardSvg').innerHTML=`
   <rect width="640" height="400" fill="#1F1915"/>
-  ${photo?`<g fill="#3A3029">${Array.from({length:14},(_,i)=>`<circle cx="${520+ (i%2)*30}" cy="${i*30}" r="2.5"/>`).join('')}</g>
-  <path d="M0 330 Q160 300 320 340 T640 320 V400 H0z" fill="#2A221D"/>
-  <defs><clipPath id="pc"><rect x="340" y="28" width="272" height="344" rx="14"/></clipPath></defs><image href="${photo}" x="340" y="28" width="272" height="344" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)"/>`:`<image href="img/default-card.jpg" x="0" y="0" width="640" height="400" preserveAspectRatio="xMaxYMid slice"/>`}
+  <image href="${photoCard||'img/default-card.jpg'}" x="0" y="0" width="640" height="400" preserveAspectRatio="xMaxYMid slice"/>
   <svg x="36" y="30" width="104" height="53" color="#F68712"><use href="#vbLogo"/></svg>
   <text x="150" y="76" fill="#AA9D92" font-family="Figtree" font-size="14">Potsdamer Platz</text>
   <text x="36" y="168" fill="#F5CF4F" font-family="Bagel Fat One" font-size="68">${esc(eur(amount).replace(',00',''))}</text>
@@ -235,18 +233,25 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('custom').addEventListener('input',e=>{const v=parseInt(e.target.value.replace(/\D/g,''),10);const ok=v>=10&&v<=500;$('amtErr').hidden=ok||!e.target.value;if(ok){amount=v}chips();card()});
 ['msg'].forEach(id=>$(id).addEventListener('input',card));
 const NOPHOTO=$('thumb').innerHTML;
-function setPhoto(f){if(!f)return;if(!/^image\//.test(f.type)&&!/\.heic$/i.test(f.name)){$('photoHint').textContent='Bitte eine Bilddatei wählen.';return}if(f.size>10e6){$('photoHint').textContent='Datei ist größer als 10 MB.';return}const r=new FileReader();r.onload=()=>{photo=r.result;$('thumb').innerHTML='';const im=new Image();im.src=photo;im.alt='';$('thumb').append(im);$('photoName').textContent=f.name;$('photoHint').textContent='Zum Ändern erneut klicken.';$('photoDel').hidden=false;card()};r.readAsDataURL(f)}
+function setPhoto(f){if(!f)return;if(!/^image\//.test(f.type)&&!/\.heic$/i.test(f.name)){$('photoHint').textContent='Bitte eine Bilddatei wählen.';return}if(f.size>10e6){$('photoHint').textContent='Datei ist größer als 10 MB.';return}const r=new FileReader();r.onload=()=>{photo=r.result;$('thumb').innerHTML='';const im=new Image();im.src=photo;im.alt='';$('thumb').append(im);$('photoName').textContent=f.name;$('photoHint').textContent='Zum Ändern erneut klicken.';$('photoDel').hidden=false;compose(photo).then(d=>{photoCard=d;card()},()=>{$('photoHint').textContent='Das Foto konnte nicht gelesen werden. Bitte JPG oder PNG wählen.'})};r.readAsDataURL(f)}
 $('photo').addEventListener('change',e=>setPhoto(e.target.files[0]));
 ['dragenter','dragover'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')}));
 ['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,()=>$('drop').classList.remove('over')));
 $('drop').addEventListener('drop',e=>{e.preventDefault();setPhoto(e.dataTransfer.files[0])});
-$('photoDel').addEventListener('click',()=>{photo=null;$('photo').value='';$('thumb').innerHTML=NOPHOTO;$('photoName').textContent='Foto hochladen';$('photoHint').textContent='Hier klicken oder Bild hineinziehen. JPG, PNG oder HEIC, bis 10 MB.';$('photoDel').hidden=true;card()});
+$('photoDel').addEventListener('click',()=>{photo=null;photoCard=null;$('photo').value='';$('thumb').innerHTML=NOPHOTO;$('photoName').textContent='Foto hochladen';$('photoHint').textContent='Hier klicken oder Bild hineinziehen. JPG, PNG oder HEIC, bis 10 MB.';$('photoDel').hidden=true;card()});
 $('gift').addEventListener('change',e=>{$('giftBox').hidden=!e.target.checked});
 const API='https://ctjttdnkauhnybfnxgef.supabase.co/functions/v1/gs-checkout';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0anR0ZG5rYXVobnliZm54Z2VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTYyMTQsImV4cCI6MjExMTA5MjIxNH0.PkVaUZ-S6ebQRRCge5SuI_4TMPCeKzvHsS0MR8sA040';
 const MAILRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-// Foto verkleinern und als JPEG senden (max. 1600 px)
-function shrink(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};im.onerror=()=>no(new Error('photo'));im.src=src})}
+// Kundenfoto als Kartenhintergrund (1280×800): ganzes Foto rechts, links weich in die Kartenfarbe auslaufend – wie das Standardbild
+function compose(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const W=1280,H=800,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#1F1915';x.fillRect(0,0,W,H);
+  const w=im.width*H/im.height,ix=w>W?(W-w)/2:W-w;                    // volle Höhe, rechtsbündig; breiter als die Karte: mittig beschnitten
+  x.drawImage(im,ix,0,w,H);
+  const a=Math.max(ix,360),b=Math.min(W,Math.max(a+320,ix+w*.45));     // Verlauf von a (voll Kartenfarbe) bis b (Foto)
+  const g=x.createLinearGradient(a,0,b,0);for(let i=0;i<=10;i++){const t=i/10,s=t*t*(3-2*t);g.addColorStop(t,`rgba(31,25,21,${(1-s).toFixed(3)})`)}
+  x.fillStyle=g;x.fillRect(0,0,b,H);x.fillStyle='#1F1915';x.fillRect(0,0,a,H);
+  ok(c.toDataURL('image/jpeg',.88))};im.onerror=()=>no(new Error('photo'));im.src=src})}
 const ERR={amount:'Bitte einen Betrag zwischen 10 und 500 € wählen.',buyer_name:'Bitte Ihren Namen angeben.',buyer_email:'Bitte eine gültige E‑Mail angeben.',recipient_email:'Bitte die E‑Mail der beschenkten Person prüfen.',photo:'Das Foto konnte nicht gelesen werden. Bitte JPG oder PNG wählen.',photo_size:'Das Foto ist zu groß.',not_configured:'Die Zahlung ist noch nicht eingerichtet. Bitte später erneut versuchen.'};
 $('buy').addEventListener('submit',async e=>{e.preventDefault();const d=$('done');const say=t=>{d.hidden=false;d.innerHTML=t};
   const mail=$('mail').value.trim(),name=$('name').value.trim(),gift=$('gift').checked,gmail=$('gmail').value.trim();
@@ -256,7 +261,7 @@ $('buy').addEventListener('submit',async e=>{e.preventDefault();const d=$('done'
   if(!$('agb').checked)return say('Bitte AGB und Widerrufsbelehrung bestätigen.');
   const btn=$('payBtn');btn.disabled=true;const label=btn.textContent;btn.textContent='Einen Moment …';d.hidden=true;
   try{
-    let pic=null;if(photo){try{pic=await shrink(photo)}catch{throw {code:'photo'}}}
+    const pic=photoCard;
     const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json',apikey:ANON,Authorization:'Bearer '+ANON},body:JSON.stringify({amount,message:$('msg').value.trim(),buyer_name:name,buyer_email:mail,gift,recipient_name:$('gname').value.trim(),recipient_email:gmail,photo:pic})});
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.url){location.href=j.url;return}
