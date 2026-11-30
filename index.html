@@ -113,14 +113,10 @@ input[type=checkbox]{accent-color:var(--red)}
 <header class="top band">
   <div class="wrap">
     <div class="logo"><svg aria-label="VietBowl"><use href="#vbLogo"/></svg><small>Potsdamer Platz · Gutscheine</small></div>
-    <div class="tabs" role="group" aria-label="Ansicht">
-      <button id="tShop" aria-pressed="true">Für Gäste</button>
-      <button id="tStaff" aria-pressed="false">Für Mitarbeiter</button>
-    </div>
   </div>
 </header>
 
-<main id="vShop">
+<main>
   <section class="band"><div class="wrap shop">
     <div class="stick">
       <h1>Gutschein</h1>
@@ -175,26 +171,12 @@ input[type=checkbox]{accent-color:var(--red)}
   </div></section>
 </main>
 
-<main id="vStaff" hidden>
-  <section class="band"><div class="wrap staff">
-    <div>
-      <h1>Gutschein prüfen</h1>
-      <p class="lead">Code eingeben oder QR‑Code mit der Handykamera scannen. Nur für angemeldete Mitarbeiter.</p>
-      <button type="button" class="qrbtn" id="qrBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M7 12h10"/></svg>QR‑Code scannen</button>
-      <div class="cam" id="cam" hidden><div class="vf"><span></span></div><p id="camTxt">Kamera auf den QR‑Code richten…</p><button type="button" class="del" id="camX">Abbrechen</button></div>
-      <p class="note" style="margin:14px 0 8px">oder Code von Hand eingeben</p>
-      <form id="check" class="scan"><input id="code" value="VBM-7K4Q-29TX" aria-label="Gutscheincode"><button>Prüfen</button></form>
-      <p class="note" style="margin-top:12px">Zum Ausprobieren: VBM-7K4Q-29TX (gültig) oder VBM-0000-0000 (unbekannt).</p>
-    </div>
-    <div class="result" id="res"></div>
-  </div></section>
-</main>
-
 <section class="band" style="border-top:1px solid var(--line)"><footer><div class="wrap">
   <span>VietBowl Potsdamer Platz · Marlene‑Dietrich‑Platz 1, 10785 Berlin · 030 25931200</span>
   <span><a href="#">Impressum</a> · <a href="#">AGB</a> · <a href="#">Widerruf</a> · <a href="#">Datenschutz</a></span>
 </div></footer></section>
 <p class="note band" style="padding-block:0 20px">Entwurf: Namen, E‑Mails und Codes sind Beispieldaten. Es wird nichts bezahlt oder gesendet.</p>
+
 
 <div class="paybar" id="paybar"><span id="pbAmt">50,00 €</span><button id="pbBtn">Weiter zur Zahlung</button></div>
 
@@ -265,30 +247,6 @@ $('buy').addEventListener('submit',e=>{e.preventDefault();const d=$('done');
   d.hidden=false;d.innerHTML=`<b>So geht es weiter:</b> Im echten Shop öffnet sich jetzt die Stripe‑Bezahlseite über ${esc(eur(amount))}. Nach der Zahlung wird der Code erstellt und das PDF an ${esc($('mail').value)} gesendet. In diesem Entwurf passiert nichts.`});
 $('pbBtn').addEventListener('click',()=>$('payBtn').click());
 
-/* staff mock */
-const db={'VBM-7K4Q-29TX':{value:100,sold:'14.11.2026',log:[['22.11.2026 · Tisch 12',-38.5]]}};
-function check(){
-  const c=$('code').value.trim().toUpperCase(),v=db[c],r=$('res');
-  if(!v){r.innerHTML=`<div class="head bad"><span>Code nicht gefunden</span></div><div class="body"><span class="note">Bitte Schreibweise prüfen oder Gast nach der Bestell‑E‑Mail fragen.</span></div>`;return}
-  const bal=v.value+v.log.reduce((s,x)=>s+x[1],0);
-  r.innerHTML=`<div class="head"><div><div style="font-size:14px;opacity:.9">Restguthaben · ${esc(c)}</div><div class="bal">${eur(bal)}</div></div><span>${bal>0?'Gültig':'Aufgebraucht'}</span></div>
-  <div class="body">
-    <form class="redeem" id="red"><input id="ramt" inputmode="decimal" placeholder="Betrag einlösen, z. B. 42,90" aria-label="Betrag einlösen"><button>Einlösen</button></form>
-    <div class="err" id="rErr" hidden></div>
-    <ul class="log"><li><span>Verkauft am ${esc(v.sold)}</span><span>${eur(v.value)}</span></li>${v.log.map(x=>`<li><span>Eingelöst ${esc(x[0])}</span><span>${eur(x[1])}</span></li>`).join('')}</ul>
-    <span class="note">Gültig bis 30.11.2028 · keine Barauszahlung</span>
-  </div>`;
-  $('red').addEventListener('submit',e=>{e.preventDefault();const n=parseFloat($('ramt').value.replace(',','.'));
-    if(!(n>0)||n>bal){$('rErr').hidden=false;$('rErr').textContent=n>bal?'Betrag ist höher als das Restguthaben.':'Bitte gültigen Betrag eingeben.';return}
-    const t=new Date();v.log.push([t.toLocaleDateString('de-DE')+' · jetzt',-Math.round(n*100)/100]);check()});
-}
-$('check').addEventListener('submit',e=>{e.preventDefault();check()});
-let camT;
-$('qrBtn').addEventListener('click',()=>{$('cam').hidden=false;$('camTxt').textContent='Kamera auf den QR‑Code richten…';clearTimeout(camT);camT=setTimeout(()=>{$('camTxt').textContent='Erkannt: VBM-7K4Q-29TX';$('code').value='VBM-7K4Q-29TX';check();setTimeout(()=>{$('cam').hidden=true},700)},1600)});
-$('camX').addEventListener('click',()=>{clearTimeout(camT);$('cam').hidden=true});
-
-function view(s){$('vShop').hidden=s;$('vStaff').hidden=!s;$('paybar').hidden=s;$('tShop').setAttribute('aria-pressed',!s);$('tStaff').setAttribute('aria-pressed',s);if(s)check()}
-$('tShop').addEventListener('click',()=>view(false));$('tStaff').addEventListener('click',()=>view(true));
 chips();card();
 }
 </script>
