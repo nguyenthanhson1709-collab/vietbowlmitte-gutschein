@@ -148,14 +148,14 @@ input[type=checkbox]{accent-color:var(--red)}
         <button type="button" id="photoDel" class="del" hidden>Foto entfernen</button>
         <div class="hint">Das Foto erscheint rechts auf dem Gutschein. Ohne Foto zeigen wir ein festliches Bild mit Sektgläsern.</div>
       </div>
-      <div><label class="l" for="msg">Persönlicher Gruß</label><textarea id="msg" rows="3" maxlength="140">Alles Gute zum Geburtstag! Lass es dir schmecken.</textarea><div class="hint" id="msgCount"></div></div>
+      <div><label class="l" for="msg">Persönlicher Gruß</label><textarea id="msg" rows="3" maxlength="140" placeholder="Alles Gute zum Geburtstag! Lass es dir schmecken."></textarea><div class="hint" id="msgCount"></div></div>
       <div class="row2">
-        <div><label class="l" for="mail">Ihre E‑Mail</label><input id="mail" type="email" value="jonas@example.de"></div>
-        <div><label class="l" for="name">Ihr Name</label><input id="name" value="Jonas Weber"></div>
+        <div><label class="l" for="mail">Ihre E‑Mail</label><input id="mail" type="email" autocomplete="email" placeholder="name@example.de" required></div>
+        <div><label class="l" for="name">Ihr Name</label><input id="name" autocomplete="name" placeholder="Vor- und Nachname" required></div>
       </div>
       <label class="check"><input type="checkbox" id="gift"> Gutschein direkt an die beschenkte Person senden</label>
       <div id="giftBox" class="row2" hidden><div><label class="l" for="gmail">E‑Mail der beschenkten Person</label><input id="gmail" type="email" placeholder="name@example.de"></div><div><label class="l" for="gname">Name der beschenkten Person</label><input id="gname" placeholder="z. B. Linh Nguyen"></div></div>
-      <label class="check"><input type="checkbox" id="agb" checked> Ich akzeptiere die AGB und habe die Widerrufsbelehrung gelesen.</label>
+      <label class="check"><input type="checkbox" id="agb"> Ich akzeptiere die AGB und habe die Widerrufsbelehrung gelesen.</label>
       <button class="pay" id="payBtn" type="submit">Weiter zur Zahlung · 50,00 €</button>
       <div class="secure">Sichere Zahlung mit Stripe: Karte, Apple Pay, Google Pay, Klarna</div>
       <div class="done" id="done" hidden></div>
@@ -211,7 +211,7 @@ const bowl=`<g transform="translate(440,215)">
 </g>`;
 
 function card(){
-  const msg=$('msg').value.trim();
+  const msg=$('msg').value.trim()||$('msg').placeholder;
   $('cardSvg').innerHTML=`
   <rect width="640" height="400" fill="#1F1915"/>
   ${photo?`<g fill="#3A3029">${Array.from({length:14},(_,i)=>`<circle cx="${520+ (i%2)*30}" cy="${i*30}" r="2.5"/>`).join('')}</g>
@@ -242,9 +242,28 @@ $('photo').addEventListener('change',e=>setPhoto(e.target.files[0]));
 $('drop').addEventListener('drop',e=>{e.preventDefault();setPhoto(e.dataTransfer.files[0])});
 $('photoDel').addEventListener('click',()=>{photo=null;$('photo').value='';$('thumb').innerHTML=NOPHOTO;$('photoName').textContent='Foto hochladen';$('photoHint').textContent='Hier klicken oder Bild hineinziehen. JPG, PNG oder HEIC, bis 10 MB.';$('photoDel').hidden=true;card()});
 $('gift').addEventListener('change',e=>{$('giftBox').hidden=!e.target.checked});
-$('buy').addEventListener('submit',e=>{e.preventDefault();const d=$('done');
-  if(!$('agb').checked){d.hidden=false;d.innerHTML='Bitte AGB bestätigen.';return}
-  d.hidden=false;d.innerHTML=`<b>So geht es weiter:</b> Im echten Shop öffnet sich jetzt die Stripe‑Bezahlseite über ${esc(eur(amount))}. Nach der Zahlung wird der Code erstellt und das PDF an ${esc($('mail').value)} gesendet. In diesem Entwurf passiert nichts.`});
+const API='https://ctjttdnkauhnybfnxgef.supabase.co/functions/v1/gs-checkout';
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0anR0ZG5rYXVobnliZm54Z2VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTYyMTQsImV4cCI6MjExMTA5MjIxNH0.PkVaUZ-S6ebQRRCge5SuI_4TMPCeKzvHsS0MR8sA040';
+const MAILRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Foto verkleinern und als JPEG senden (max. 1600 px)
+function shrink(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};im.onerror=()=>no(new Error('photo'));im.src=src})}
+const ERR={amount:'Bitte einen Betrag zwischen 10 und 500 € wählen.',buyer_name:'Bitte Ihren Namen angeben.',buyer_email:'Bitte eine gültige E‑Mail angeben.',recipient_email:'Bitte die E‑Mail der beschenkten Person prüfen.',photo:'Das Foto konnte nicht gelesen werden. Bitte JPG oder PNG wählen.',photo_size:'Das Foto ist zu groß.',not_configured:'Die Zahlung ist noch nicht eingerichtet. Bitte später erneut versuchen.'};
+$('buy').addEventListener('submit',async e=>{e.preventDefault();const d=$('done');const say=t=>{d.hidden=false;d.innerHTML=t};
+  const mail=$('mail').value.trim(),name=$('name').value.trim(),gift=$('gift').checked,gmail=$('gmail').value.trim();
+  if(!name)return say(ERR.buyer_name);
+  if(!MAILRE.test(mail))return say(ERR.buyer_email);
+  if(gift&&!MAILRE.test(gmail))return say(ERR.recipient_email);
+  if(!$('agb').checked)return say('Bitte AGB und Widerrufsbelehrung bestätigen.');
+  const btn=$('payBtn');btn.disabled=true;const label=btn.textContent;btn.textContent='Einen Moment …';d.hidden=true;
+  try{
+    let pic=null;if(photo){try{pic=await shrink(photo)}catch{throw {code:'photo'}}}
+    const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json',apikey:ANON,Authorization:'Bearer '+ANON},body:JSON.stringify({amount,message:$('msg').value.trim(),buyer_name:name,buyer_email:mail,gift,recipient_name:$('gname').value.trim(),recipient_email:gmail,photo:pic})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.url){location.href=j.url;return}
+    throw {code:j.error};
+  }catch(x){say(ERR[x&&x.code]||'Das hat leider nicht geklappt. Bitte erneut versuchen oder uns unter 030 25931200 anrufen.');btn.disabled=false;btn.textContent=label}
+});
+if(new URLSearchParams(location.search).has('abgebrochen')){const d=$('done');d.hidden=false;d.innerHTML='Die Zahlung wurde abgebrochen. Es wurde nichts belastet. Sie können es jederzeit erneut versuchen.'}
 $('pbBtn').addEventListener('click',()=>$('payBtn').click());
 
 chips();card();
