@@ -1,0 +1,5 @@
+/* Schriften selbst gehostet (keine Verbindung zu Google Fonts). SIL Open Font License 1.1 */
+@font-face{font-family:"Bagel Fat One";font-style:normal;font-weight:400;font-display:swap;src:url(bagel-fat-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-style:normal;font-weight:400;font-display:swap;src:url(figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-style:normal;font-weight:600;font-display:swap;src:url(figtree-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-style:normal;font-weight:800;font-display:swap;src:url(figtree-latin-800-normal.woff2) format("woff2")}

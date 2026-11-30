@@ -8,8 +8,7 @@
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Gutschein · VietBowl Potsdamer Platz</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* VOICE everyday shop, warm and simple
    IDEA a real printed restaurant gift card you hold in your hand
@@ -54,6 +53,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red2);ou
 .hint{font-size:13px;color:var(--muted);margin-top:6px}
 .err{font-size:13px;color:var(--red2);margin-top:6px}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.check a{color:var(--red2)}
 .check input{width:20px;height:20px;margin-top:2px;flex:none}
 .pay{min-height:54px;border:0;border-radius:14px;background:var(--red);color:var(--on);font:800 18px Figtree,sans-serif;cursor:pointer;width:100%}
 .pay:hover{background:var(--red2)}
@@ -155,7 +155,7 @@ input[type=checkbox]{accent-color:var(--red)}
       </div>
       <label class="check"><input type="checkbox" id="gift"> Gutschein direkt an die beschenkte Person senden</label>
       <div id="giftBox" class="row2" hidden><div><label class="l" for="gmail">E‑Mail der beschenkten Person</label><input id="gmail" type="email" placeholder="name@example.de"></div><div><label class="l" for="gname">Name der beschenkten Person</label><input id="gname" placeholder="z. B. Linh Nguyen"></div></div>
-      <label class="check"><input type="checkbox" id="agb"> Ich akzeptiere die AGB und habe die Widerrufsbelehrung gelesen.</label>
+      <label class="check"><input type="checkbox" id="agb"> <span>Ich akzeptiere die <a href="/agb/" target="_blank">AGB</a> und habe die <a href="/widerruf/" target="_blank">Widerrufsbelehrung</a> und die <a href="/datenschutz/" target="_blank">Datenschutzhinweise</a> gelesen.</span></label>
       <button class="pay" id="payBtn" type="submit">Weiter zur Zahlung · 50,00 €</button>
       <div class="secure">Sichere Zahlung mit Stripe: Karte, Apple Pay, Google Pay, Klarna</div>
       <div class="done" id="done" hidden></div>
@@ -173,7 +173,7 @@ input[type=checkbox]{accent-color:var(--red)}
 
 <section class="band" style="border-top:1px solid var(--line)"><footer><div class="wrap">
   <span>VietBowl Potsdamer Platz · Marlene‑Dietrich‑Platz 1, 10785 Berlin · 030 25931200</span>
-  <span><a href="#">Impressum</a> · <a href="#">AGB</a> · <a href="#">Widerruf</a> · <a href="#">Datenschutz</a></span>
+  <span><a href="/impressum/">Impressum</a> · <a href="/agb/">AGB</a> · <a href="/widerruf/">Widerruf</a> · <a href="/datenschutz/">Datenschutz</a></span>
 </div></footer></section>
 <p class="note band" style="padding-block:0 20px">Entwurf: Namen, E‑Mails und Codes sind Beispieldaten. Es wird nichts bezahlt oder gesendet.</p>
 
