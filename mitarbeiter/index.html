@@ -105,29 +105,86 @@ input[type=checkbox]{accent-color:var(--red)}
 .scan input,.redeem input{flex:1 1 0}
 @media(max-width:820px){.shop,.staff{grid-template-columns:minmax(0,1fr)}.stick{position:static}.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.paybar{display:flex;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));gap:12px;align-items:center;justify-content:space-between;font-weight:600}.paybar button{min-height:46px;border:0;border-radius:12px;background:var(--red);color:var(--on);font:700 15px Figtree,sans-serif;padding:0 16px}.row2{grid-template-columns:minmax(0,1fr)}.logo small{display:none}}
+
+.who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.who b{color:var(--ink)}
+.role{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--panel);color:var(--gold)}
+.out{min-height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:0 12px;cursor:pointer;font:600 14px Figtree,sans-serif}
+.login{max-width:420px;margin:0 auto;background:var(--herb);border:1px solid var(--line);border-radius:18px;padding:28px;display:grid;gap:16px}
+.login h1{font-size:34px;margin:0}
+.login button[type=submit]{min-height:52px;border:0;border-radius:12px;background:var(--red);color:var(--on);font:800 17px Figtree,sans-serif;cursor:pointer}
+.login a{color:var(--muted);font-size:14px}
+.tabs2{display:flex;gap:6px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.tabs2 button{border:0;background:none;color:var(--muted);font:700 16px Figtree,sans-serif;padding:10px 4px;margin-right:18px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs2 button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--herb);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi b{display:block;font:400 28px/1.1 "Bagel Fat One",Figtree,sans-serif;margin-top:4px;white-space:nowrap}
+.filt{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.filt select,.filt input{width:auto;min-width:160px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--herb)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+select{font:16px Figtree,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+@media(max-width:600px){.who .nm{display:none}}
 </style>
 </head>
 <body>
-<div class="preview">Vorschau: Nur für Mitarbeiter. Später mit Anmeldung, die Daten hier sind Beispiele.</div>
+<div class="preview">Vorschau mit Beispieldaten. Demo‑Zugang: mitarbeiter@demo oder chef@demo, Passwort demo.</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="vbLogo" viewBox="84 99 712 360"><path fill="currentColor" d="M 548.003906 282.746094 C 504.609375 282.695312 471.640625 248.699219 471.589844 206.023438 C 471.539062 163.554688 504.566406 129.167969 548.453125 129.285156 C 591.8125 129.402344 625.210938 162.9375 625.179688 206.464844 C 625.148438 249.363281 591.363281 282.761719 548.003906 282.746094 M 548.414062 103.640625 C 489.824219 103.34375 445.929688 148.597656 445.824219 205.710938 C 445.71875 262.847656 488.851562 308.128906 547.941406 308.453125 C 605.84375 308.773438 650.183594 264.078125 650.761719 207.058594 C 651.355469 148.410156 605.839844 103.140625 548.414062 103.640625 "/><path fill="currentColor" d="M 194.671875 257.433594 C 192.714844 264.167969 189.722656 273.910156 185.699219 286.667969 C 180.621094 302.746094 176.171875 316.507812 172.351562 327.960938 C 167.574219 342.230469 164.585938 350.242188 163.378906 352 C 161.417969 354.8125 158.464844 357 154.519531 358.554688 C 150.570312 360.113281 146.386719 360.890625 141.964844 360.890625 C 137.488281 360.890625 133.328125 360.136719 129.484375 358.632812 C 125.636719 357.125 122.710938 354.914062 120.699219 352 C 119.441406 350.34375 116.425781 342.355469 111.648438 328.039062 C 108.179688 317.640625 103.757812 303.875 98.378906 286.746094 C 95.3125 277 92.269531 267.230469 89.253906 257.433594 L 113.535156 257.433594 L 140.15625 336.835938 C 140.304688 337.691406 140.882812 338.117188 141.886719 338.117188 C 142.945312 338.117188 143.671875 337.691406 144.078125 336.835938 L 170.167969 257.433594 Z M 194.671875 257.433594 "/><path fill="currentColor" d="M 222.199219 359.007812 L 199.5 359.007812 L 199.5 256.753906 L 222.199219 256.753906 Z M 222.199219 359.007812 "/><path fill="currentColor" d="M 317.8125 358.476562 L 259.597656 358.476562 C 250.902344 358.476562 243.992188 355.261719 238.863281 348.828125 C 234.238281 342.996094 231.925781 335.882812 231.925781 327.484375 C 231.925781 323.816406 232.414062 320.285156 233.394531 316.890625 C 234.375 313.5 235.847656 310.394531 237.808594 307.578125 C 235.945312 304.917969 234.5 301.832031 233.472656 298.320312 C 232.441406 294.804688 231.925781 291.289062 231.925781 287.777344 C 231.925781 279.394531 234.238281 272.292969 238.863281 266.46875 C 243.992188 259.992188 250.902344 256.753906 259.597656 256.753906 L 317.8125 256.753906 L 317.8125 278.320312 L 263.371094 278.320312 C 260.90625 278.320312 258.957031 279.246094 257.527344 281.101562 C 256.09375 282.953125 255.375 285.128906 255.375 287.632812 C 255.375 290.085938 256.066406 292.1875 257.449219 293.941406 C 258.832031 295.695312 260.804688 296.570312 263.371094 296.570312 L 317.8125 296.570312 L 317.8125 318.664062 L 260.277344 318.664062 C 258.71875 319.367188 257.511719 320.511719 256.660156 322.09375 C 255.804688 323.679688 255.375 325.449219 255.375 327.410156 C 255.375 329.875 256.066406 331.988281 257.449219 333.746094 C 258.832031 335.503906 260.804688 336.382812 263.371094 336.382812 L 317.8125 336.382812 Z M 317.8125 358.476562 "/><path fill="currentColor" d="M 392.390625 278.320312 L 369.242188 278.320312 L 369.242188 359.007812 L 346.921875 359.007812 L 346.921875 278.320312 L 323.847656 278.320312 L 323.847656 256.753906 L 392.390625 256.753906 Z M 392.390625 278.320312 "/><path fill="currentColor" d="M 426.703125 401.433594 C 428.710938 403.996094 430.246094 407.027344 431.300781 410.519531 C 432.359375 414.015625 432.886719 417.597656 432.886719 421.265625 C 432.886719 429.664062 430.570312 436.828125 425.949219 442.757812 C 420.820312 449.34375 413.90625 452.636719 405.210938 452.636719 L 346.921875 452.636719 L 346.921875 431.070312 L 401.441406 431.070312 C 403.902344 431.070312 405.890625 430.09375 407.398438 428.140625 C 408.753906 426.386719 409.433594 424.261719 409.433594 421.757812 C 409.433594 419.304688 408.78125 417.25 407.472656 415.601562 C 406.015625 413.746094 404.003906 412.820312 401.441406 412.820312 L 346.921875 412.820312 L 346.921875 390.050781 L 401.441406 390.050781 C 404.003906 390.050781 406.015625 389.121094 407.472656 387.269531 C 408.78125 385.617188 409.433594 383.5625 409.433594 381.109375 C 409.433594 378.609375 408.78125 376.480469 407.472656 374.730469 C 406.015625 372.777344 404.003906 371.800781 401.441406 371.800781 L 346.921875 371.800781 L 346.921875 350.234375 L 405.210938 350.234375 C 413.855469 350.234375 420.820312 353.597656 426.097656 360.320312 C 430.824219 366.347656 433.1875 373.574219 433.1875 382.007812 C 433.1875 385.722656 432.644531 389.261719 431.566406 392.625 C 430.484375 395.988281 428.863281 398.925781 426.703125 401.433594 "/><path fill="currentColor" d="M 504.898438 430.316406 C 510.277344 430.316406 514.601562 427.175781 517.867188 420.898438 C 520.835938 415.230469 522.316406 408.375 522.316406 400.34375 C 522.316406 392.5625 520.886719 386.011719 518.019531 380.6875 C 514.851562 374.761719 510.476562 371.800781 504.898438 371.800781 L 479.035156 371.800781 C 473.503906 371.800781 469.15625 374.761719 465.988281 380.6875 C 463.125 386.011719 461.691406 392.5625 461.691406 400.34375 C 461.691406 408.375 463.148438 415.230469 466.0625 420.898438 C 469.28125 427.175781 473.605469 430.316406 479.035156 430.316406 Z M 508.667969 452.484375 L 475.261719 452.484375 C 463.25 452.484375 453.773438 447.261719 446.835938 436.8125 C 440.601562 427.46875 437.484375 415.9375 437.484375 402.226562 C 437.484375 388.210938 440.652344 376.304688 446.988281 366.507812 C 454.023438 355.660156 463.449219 350.234375 475.261719 350.234375 L 508.667969 350.234375 C 520.480469 350.234375 529.90625 355.660156 536.945312 366.507812 C 543.28125 376.304688 546.449219 388.210938 546.449219 402.226562 C 546.449219 415.992188 543.355469 427.519531 537.171875 436.8125 C 530.238281 447.261719 520.734375 452.484375 508.667969 452.484375 "/><path fill="currentColor" d="M 696.507812 431.976562 C 696.507812 439.464844 693.691406 445.171875 688.054688 449.09375 C 683.171875 452.460938 676.933594 454.144531 669.335938 454.144531 C 662.59375 454.144531 656.882812 452.234375 652.203125 448.414062 C 647.824219 444.84375 644.125 439.339844 641.109375 431.898438 L 624.804688 376.777344 C 624.25 375.519531 623.570312 374.578125 622.765625 373.949219 C 621.957031 373.320312 621.105469 373.003906 620.199219 373.003906 C 619.042969 373.003906 618.0625 373.507812 617.253906 374.515625 C 616.449219 375.519531 616.046875 376.851562 616.046875 378.511719 L 616.046875 431.898438 C 616.046875 439.441406 613.210938 445.171875 607.535156 449.09375 C 602.664062 452.460938 596.410156 454.144531 588.777344 454.144531 C 582.550781 454.144531 577.074219 451.957031 572.355469 447.585938 C 567.285156 442.859375 563.441406 435.894531 560.828125 426.695312 L 538.980469 351.441406 L 562.207031 351.441406 L 585.359375 426.695312 C 585.359375 427.902344 585.707031 428.984375 586.414062 429.9375 C 587.417969 431.246094 588.449219 431.898438 589.503906 431.898438 C 590.960938 431.898438 591.96875 431.421875 592.523438 430.464844 C 593.074219 429.511719 593.351562 428.253906 593.351562 426.695312 L 593.351562 372.777344 C 593.351562 366.246094 596.113281 360.816406 601.644531 356.492188 C 606.875 352.421875 613.03125 350.382812 620.121094 350.382812 C 626.304688 350.382812 631.707031 351.96875 636.332031 355.132812 C 641.5625 358.707031 645.128906 363.933594 647.039062 370.820312 L 665.289062 426.695312 C 666.144531 429.007812 666.996094 430.539062 667.855469 431.292969 C 668.457031 431.800781 669.183594 432 670.039062 431.898438 C 671.648438 431.445312 672.679688 430.929688 673.132812 430.351562 C 673.585938 429.777344 673.808594 428.554688 673.808594 426.695312 L 673.808594 351.441406 L 696.507812 351.441406 Z M 696.507812 431.976562 "/><path fill="currentColor" d="M 791.371094 452.484375 L 750.574219 452.484375 C 737.703125 452.484375 727.449219 449.21875 719.808594 442.6875 C 713.875 437.617188 709.679688 430.707031 707.214844 421.96875 C 705.605469 416.242188 704.804688 409.988281 704.804688 403.207031 C 704.804688 401.949219 704.828125 400.945312 704.878906 400.191406 C 704.925781 399.4375 705.003906 398.785156 705.105469 398.230469 L 705.105469 350.234375 L 727.800781 350.234375 L 727.800781 398.222656 C 727.800781 406.859375 729.613281 414.144531 733.230469 420.070312 C 737.402344 426.902344 743.183594 430.316406 750.574219 430.316406 L 791.371094 430.316406 Z M 791.371094 452.484375 "/></symbol></svg>
 <header class="top band">
   <div class="wrap">
     <div class="logo"><svg aria-label="VietBowl"><use href="#vbLogo"/></svg><small>Potsdamer Platz · Mitarbeiter</small></div>
+    <div class="who" id="who" hidden><span class="nm"><b id="whoName"></b></span><span class="role" id="whoRole"></span><button class="out" id="logout">Abmelden</button></div>
   </div>
 </header>
 
-<main>
-  <section class="band"><div class="wrap staff">
-    <div>
-      <h1>Gutschein prüfen</h1>
-      <p class="lead">Code eingeben oder QR‑Code mit der Handykamera scannen. Nur für angemeldete Mitarbeiter.</p>
-      <button type="button" class="qrbtn" id="qrBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M7 12h10"/></svg>QR‑Code scannen</button>
-      <div class="cam" id="cam" hidden><div class="vf"><span></span></div><p id="camTxt">Kamera auf den QR‑Code richten…</p><button type="button" class="del" id="camX">Abbrechen</button></div>
-      <p class="note" style="margin:14px 0 8px">oder Code von Hand eingeben</p>
-      <form id="check" class="scan"><input id="code" value="VBM-7K4Q-29TX" aria-label="Gutscheincode"><button>Prüfen</button></form>
-      <p class="note" style="margin-top:12px">Zum Ausprobieren: VBM-7K4Q-29TX (gültig) oder VBM-0000-0000 (unbekannt).</p>
+<main id="vLogin">
+  <section class="band"><form class="login" id="loginForm" novalidate>
+    <h1>Anmelden</h1>
+    <div><label class="l" for="lmail">E‑Mail</label><input id="lmail" type="email" autocomplete="username" placeholder="name@vietbowlmitte.de"></div>
+    <div><label class="l" for="lpw">Passwort</label><input id="lpw" type="password" autocomplete="current-password"></div>
+    <div class="err" id="lErr" hidden></div>
+    <button type="submit">Anmelden</button>
+    <a href="#" id="forgot">Passwort vergessen?</a>
+    <p class="note" id="fMsg" hidden>Bitte den Chef fragen. Er kann dein Passwort zurücksetzen.</p>
+  </form></section>
+</main>
+
+<main id="vApp" hidden>
+  <section class="band"><div class="wrap">
+    <div class="tabs2" id="tabs2" hidden><button id="tbScan" aria-selected="true">Einlösen</button><button id="tbOver" aria-selected="false">Übersicht</button><button id="tbTeam" aria-selected="false">Mitarbeiter</button></div>
+
+    <div id="pScan" class="staff">
+      <div>
+        <h1>Gutschein prüfen</h1>
+        <p class="lead">QR‑Code mit der Handykamera scannen oder Code eingeben.</p>
+        <button type="button" class="qrbtn" id="qrBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M7 12h10"/></svg>QR‑Code scannen</button>
+        <div class="cam" id="cam" hidden><div class="vf"><span></span></div><p id="camTxt">Kamera auf den QR‑Code richten…</p><button type="button" class="del" id="camX">Abbrechen</button></div>
+        <p class="note" style="margin:14px 0 8px">oder Code von Hand eingeben</p>
+        <form id="check" class="scan"><input id="code" value="VBM-7K4Q-29TX" aria-label="Gutscheincode"><button>Prüfen</button></form>
+        <p class="note" style="margin-top:12px">Zum Ausprobieren: VBM-7K4Q-29TX, VBM-H3PD-8WKM oder VBM-0000-0000 (unbekannt).</p>
+      </div>
+      <div class="result" id="res"></div>
     </div>
-    <div class="result" id="res"></div>
+
+    <div id="pOver" hidden>
+      <h1 style="margin-bottom:20px">Übersicht</h1>
+      <div class="kpis" id="kpis"></div>
+      <div class="filt"><select id="fWho" aria-label="Mitarbeiter filtern"></select><input id="fCode" placeholder="Code suchen" aria-label="Code suchen"></div>
+      <div class="scroll"><table><thead><tr><th>Datum</th><th>Code</th><th>Vorgang</th><th>Mitarbeiter</th><th class="n">Betrag</th><th class="n">Rest danach</th></tr></thead><tbody id="tLog"></tbody></table></div>
+    </div>
+
+    <div id="pTeam" hidden>
+      <h1 style="margin-bottom:20px">Mitarbeiter</h1>
+      <div class="scroll" style="margin-bottom:16px"><table><thead><tr><th>Name</th><th>E‑Mail</th><th>Rolle</th><th class="n">Einlösungen</th></tr></thead><tbody id="tTeam"></tbody></table></div>
+      <form id="addForm" class="row2" style="max-width:720px;align-items:end"><div><label class="l" for="nName">Name</label><input id="nName" placeholder="z. B. Mai"></div><div><label class="l" for="nMail">E‑Mail</label><input id="nMail" type="email" placeholder="mai@vietbowlmitte.de"></div><button class="pay" style="grid-column:1/-1;min-height:48px;font-size:16px">Mitarbeiter einladen</button></form>
+      <p class="note" id="addMsg" hidden></p>
+    </div>
   </div></section>
 </main>
 
@@ -136,29 +193,81 @@ input[type=checkbox]{accent-color:var(--red)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
-/* staff mock */
-const db={'VBM-7K4Q-29TX':{value:100,sold:'14.11.2026',log:[['22.11.2026 · Tisch 12',-38.5]]}};
+const fmt=d=>d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+
+/* Beispieldaten: später aus Supabase */
+const team=[
+  {mail:'chef@demo',name:'Chef',role:'chef'},
+  {mail:'mitarbeiter@demo',name:'Linh',role:'mitarbeiter'},
+  {mail:'tuan@demo',name:'Tuan',role:'mitarbeiter'}];
+const vouchers={
+  'VBM-7K4Q-29TX':{value:100,sold:new Date('2026-11-14T15:20')},
+  'VBM-H3PD-8WKM':{value:50,sold:new Date('2026-11-20T11:05')},
+  'VBM-R9TF-4CXN':{value:25,sold:new Date('2026-11-27T18:40')}};
+const log=[
+  {at:new Date('2026-11-22T19:12'),code:'VBM-7K4Q-29TX',amt:38.5,by:'Linh'},
+  {at:new Date('2026-11-25T13:30'),code:'VBM-H3PD-8WKM',amt:22.9,by:'Tuan'},
+  {at:new Date('2026-11-28T20:02'),code:'VBM-H3PD-8WKM',amt:27.1,by:'Linh'}];
+let me=null;
+const bal=c=>vouchers[c].value-log.filter(x=>x.code===c).reduce((s,x)=>s+x.amt,0);
+
+/* Login (Vorschau) */
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();
+  const m=$('lmail').value.trim().toLowerCase(),u=team.find(t=>t.mail===m);
+  if(!u||$('lpw').value!=='demo'){$('lErr').hidden=false;$('lErr').textContent='E‑Mail oder Passwort falsch.';return}
+  me=u;$('lErr').hidden=true;start()});
+$('forgot').addEventListener('click',e=>{e.preventDefault();$('fMsg').hidden=false});
+$('logout').addEventListener('click',()=>{me=null;$('vApp').hidden=true;$('vLogin').hidden=false;$('who').hidden=true;$('lpw').value=''});
+function start(){
+  $('vLogin').hidden=true;$('vApp').hidden=false;$('who').hidden=false;
+  $('whoName').textContent=me.name;$('whoRole').textContent=me.role==='chef'?'Chef':'Mitarbeiter';
+  $('tabs2').hidden=me.role!=='chef';tab('Scan');check();
+}
+function tab(t){['Scan','Over','Team'].forEach(k=>{$('p'+k).hidden=k!==t;$('tb'+k).setAttribute('aria-selected',k===t)});if(t==='Over')over();if(t==='Team')teamView()}
+['Scan','Over','Team'].forEach(k=>$('tb'+k).addEventListener('click',()=>tab(k)));
+
+/* Einlösen */
 function check(){
-  const c=$('code').value.trim().toUpperCase(),v=db[c],r=$('res');
+  const c=$('code').value.trim().toUpperCase(),v=vouchers[c],r=$('res');
   if(!v){r.innerHTML=`<div class="head bad"><span>Code nicht gefunden</span></div><div class="body"><span class="note">Bitte Schreibweise prüfen oder Gast nach der Bestell‑E‑Mail fragen.</span></div>`;return}
-  const bal=v.value+v.log.reduce((s,x)=>s+x[1],0);
-  r.innerHTML=`<div class="head"><div><div style="font-size:14px;opacity:.9">Restguthaben · ${esc(c)}</div><div class="bal">${eur(bal)}</div></div><span>${bal>0?'Gültig':'Aufgebraucht'}</span></div>
+  const b=bal(c),hist=log.filter(x=>x.code===c);
+  r.innerHTML=`<div class="head${b>0?'':' bad'}"><div><div style="font-size:14px;opacity:.9">Restguthaben · ${esc(c)}</div><div class="bal">${eur(b)}</div></div><span>${b>0?'Gültig':'Aufgebraucht'}</span></div>
   <div class="body">
-    <form class="redeem" id="red"><input id="ramt" inputmode="decimal" placeholder="Betrag einlösen, z. B. 42,90" aria-label="Betrag einlösen"><button>Einlösen</button></form>
-    <div class="err" id="rErr" hidden></div>
-    <ul class="log"><li><span>Verkauft am ${esc(v.sold)}</span><span>${eur(v.value)}</span></li>${v.log.map(x=>`<li><span>Eingelöst ${esc(x[0])}</span><span>${eur(x[1])}</span></li>`).join('')}</ul>
+    ${b>0?`<form class="redeem" id="red"><input id="ramt" inputmode="decimal" placeholder="Betrag einlösen, z. B. 42,90" aria-label="Betrag einlösen"><button>Einlösen</button></form><div class="err" id="rErr" hidden></div>`:''}
+    <ul class="log"><li><span>Verkauft ${esc(fmt(v.sold))}</span><span>${eur(v.value)}</span></li>${hist.map(x=>`<li><span>Eingelöst ${esc(fmt(x.at))} · ${esc(x.by)}</span><span>-${eur(x.amt)}</span></li>`).join('')}</ul>
     <span class="note">Gültig bis 30.11.2028 · keine Barauszahlung</span>
   </div>`;
-  $('red').addEventListener('submit',e=>{e.preventDefault();const n=parseFloat($('ramt').value.replace(',','.'));
-    if(!(n>0)||n>bal){$('rErr').hidden=false;$('rErr').textContent=n>bal?'Betrag ist höher als das Restguthaben.':'Bitte gültigen Betrag eingeben.';return}
-    const t=new Date();v.log.push([t.toLocaleDateString('de-DE')+' · jetzt',-Math.round(n*100)/100]);check()});
+  if(b>0)$('red').addEventListener('submit',e=>{e.preventDefault();const n=Math.round(parseFloat($('ramt').value.replace(',','.'))*100)/100;
+    if(!(n>0)||n>b+1e-9){$('rErr').hidden=false;$('rErr').textContent=n>b?'Betrag ist höher als das Restguthaben.':'Bitte gültigen Betrag eingeben.';return}
+    log.push({at:new Date(),code:c,amt:n,by:me.name});check()});
 }
 $('check').addEventListener('submit',e=>{e.preventDefault();check()});
 let camT;
 $('qrBtn').addEventListener('click',()=>{$('cam').hidden=false;$('camTxt').textContent='Kamera auf den QR‑Code richten…';clearTimeout(camT);camT=setTimeout(()=>{$('camTxt').textContent='Erkannt: VBM-7K4Q-29TX';$('code').value='VBM-7K4Q-29TX';check();setTimeout(()=>{$('cam').hidden=true},700)},1600)});
 $('camX').addEventListener('click',()=>{clearTimeout(camT);$('cam').hidden=true});
 
-check();
+/* Übersicht (nur Chef) */
+function over(){
+  const sold=Object.values(vouchers).reduce((s,v)=>s+v.value,0),red=log.reduce((s,x)=>s+x.amt,0);
+  $('kpis').innerHTML=[['Verkauft',eur(sold)],['Eingelöst',eur(red)],['Offenes Guthaben',eur(sold-red)],['Gutscheine',Object.keys(vouchers).length]].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+  const cur=$('fWho').value||'';
+  $('fWho').innerHTML='<option value="">Alle Mitarbeiter</option>'+team.map(t=>`<option${t.name===cur?' selected':''}>${esc(t.name)}</option>`).join('');
+  const q=$('fCode').value.trim().toUpperCase();
+  const rows=[...Object.entries(vouchers).map(([c,v])=>({at:v.sold,code:c,kind:'Verkauft',by:'Online (Stripe)',amt:v.value})),...log.map(x=>({...x,kind:'Eingelöst'}))]
+    .filter(r=>(!cur||r.by===cur)&&(!q||r.code.includes(q))).sort((a,b)=>b.at-a.at);
+  $('tLog').innerHTML=rows.map(r=>{const rest=vouchers[r.code].value-log.filter(x=>x.code===r.code&&x.at<=r.at).reduce((s,x)=>s+x.amt,0);
+    return `<tr><td>${esc(fmt(r.at))}</td><td>${esc(r.code)}</td><td>${r.kind}</td><td>${esc(r.by)}</td><td class="n">${r.kind==='Eingelöst'?'-':'+'}${eur(r.amt)}</td><td class="n">${eur(rest)}</td></tr>`}).join('')||'<tr><td colspan="6">Keine Einträge.</td></tr>';
+}
+$('fWho').addEventListener('change',over);$('fCode').addEventListener('input',over);
+
+/* Mitarbeiter verwalten (nur Chef) */
+function teamView(){
+  $('tTeam').innerHTML=team.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.mail)}</td><td>${t.role==='chef'?'Chef':'Mitarbeiter'}</td><td class="n">${log.filter(x=>x.by===t.name).length}</td></tr>`).join('');
+}
+$('addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('nName').value.trim(),m=$('nMail').value.trim();
+  if(!n||!m.includes('@')){$('addMsg').hidden=false;$('addMsg').textContent='Bitte Name und E‑Mail eingeben.';return}
+  team.push({mail:m.toLowerCase(),name:n,role:'mitarbeiter'});$('nName').value='';$('nMail').value='';
+  $('addMsg').hidden=false;$('addMsg').textContent=`${n} wurde eingeladen. In der echten Version bekommt ${m} eine E‑Mail, um ein Passwort festzulegen.`;teamView()});
 }
 </script>
 </body>
