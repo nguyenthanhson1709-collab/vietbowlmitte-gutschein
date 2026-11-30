@@ -118,7 +118,6 @@ export async function buildVoucherPdf(v: VoucherPdf): Promise<Uint8Array> {
   const by0 = H - bandH - 50;
   text("So lösen Sie ein", M, by0, 15, F.display, C.bg);
   const steps = [
-    "Einfach im Restaurant vorbeikommen, keine Reservierung nötig.",
     "Vor dem Bezahlen den QR-Code zeigen, ausgedruckt oder auf dem Handy.",
     "Wir ziehen den Betrag ab. Der Rest bleibt auf dem Gutschein und kann später genutzt werden.",
   ];
