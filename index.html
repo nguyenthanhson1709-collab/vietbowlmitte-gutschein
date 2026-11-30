@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1F1915">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Gutschein · VietBowl Potsdamer Platz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday shop, warm and simple
+   IDEA a real printed restaurant gift card you hold in your hand
+   PICTURE the voucher card itself, large, changing live with amount, name, message
+   COLOUR from vietbowlmitte.de: espresso ground, Vietbowl orange, lemongrass yellow
+   TYPE Bagel Fat One + Figtree (same as the main site)
+   LAYOUT laptop: card left (sticky), form right; phone: title, card, form, slim sticky pay bar */
+:root{color-scheme:dark;--bg:#15110E;--herb:#1F1915;--ink:#F4ECE5;--muted:#AA9D92;--red:#F68712;--red2:#FF9C33;--on:#15110E;--green:#3f9a5c;--gold:#F5CF4F;--line:#3A3029;--panel:#2A221D}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+.preview{background:#F5CF4F;color:#15110E;text-align:center;font:600 14px Figtree,sans-serif;padding:8px 16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header.top{background:var(--herb);color:var(--ink);border-bottom:1px solid var(--line);padding-block:14px}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;color:var(--red)}.logo svg{width:92px;height:47px}
+.logo small{font:600 15px Figtree,sans-serif;color:var(--muted)}
+.tabs{display:flex;gap:6px;background:var(--panel);padding:4px;border-radius:999px}
+.tabs button{border:0;background:transparent;color:var(--ink);font:600 14px Figtree,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:36px}
+.tabs button[aria-pressed=true]{background:var(--red);color:var(--on)}
+h1{font:400 clamp(32px,4.4vw,48px)/1.08 "Bagel Fat One",Figtree,sans-serif;letter-spacing:-.01em;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 24px;max-width:60ch}
+.shop{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.stick{position:sticky;top:16px}
+.card{aspect-ratio:1.6;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45);position:relative;background:var(--herb);border:1px solid var(--line)}
+.card svg{position:absolute;inset:0;width:100%;height:100%}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:18px;font-size:14px;color:var(--muted)}
+.facts b{display:block;color:var(--ink);font-size:15px}
+form{display:grid;gap:20px}
+fieldset{border:0;padding:0;margin:0}
+legend,label.l{font-weight:600;margin-bottom:8px;display:block}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips button{min-height:48px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:600 17px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.chips button:hover{border-color:var(--red2)}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--on)}
+input,textarea{width:100%;font:16px Figtree,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.err{font-size:13px;color:var(--red2);margin-top:6px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.check input{width:20px;height:20px;margin-top:2px;flex:none}
+.pay{min-height:54px;border:0;border-radius:14px;background:var(--red);color:var(--on);font:800 18px Figtree,sans-serif;cursor:pointer;width:100%}
+.pay:hover{background:var(--red2)}
+.secure{font-size:13px;color:var(--muted);text-align:center;margin-top:-8px}
+.done{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15px}
+.done b{color:var(--green)}
+.how{background:var(--panel);border-top:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.steps h3{font:400 22px/1.2 "Bagel Fat One",Figtree,sans-serif;margin:8px 0 4px}
+.steps p{margin:0;color:var(--muted);font-size:15px}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--red);display:grid;place-items:center}
+footer{font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer a{color:inherit}
+.staff{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,48px);align-items:start}
+.scan{display:flex;gap:8px}
+.scan input{font:800 20px/1 Figtree,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.scan button,.redeem button{min-height:48px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:600 15px Figtree,sans-serif;padding:0 18px;cursor:pointer;white-space:nowrap}
+.result{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.result .head{background:var(--green);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.result .head.bad{background:var(--red2)}
+.bal{font:400 clamp(36px,5vw,52px)/1 "Bagel Fat One",Figtree,sans-serif;white-space:nowrap}
+.result .body{padding:18px;display:grid;gap:14px}
+.redeem{display:flex;gap:8px}
+.log{margin:0;padding:0;list-style:none;font-size:14px}
+.log li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.log span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted)}
+.paybar{display:none}
+.qrbtn{width:100%;min-height:64px;display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:14px;background:var(--red);color:var(--on);font:800 19px Figtree,sans-serif;cursor:pointer}
+.qrbtn:hover{background:var(--red2)}
+.cam{margin-top:12px;background:#000;border-radius:14px;padding:16px;text-align:center;color:#F4ECE5}
+.cam p{margin:10px 0 0;font-size:14px}
+.vf{position:relative;aspect-ratio:1;max-width:260px;margin:0 auto;border-radius:12px;background:radial-gradient(circle at 50% 45%,#3a3029,#0b0908);overflow:hidden;box-shadow:inset 0 0 0 3px var(--red)}
+.vf span{position:absolute;left:8%;right:8%;height:3px;background:var(--red);top:10%;animation:sc 1.4s ease-in-out infinite alternate}
+@keyframes sc{to{top:88%}}
+@media(prefers-reduced-motion:reduce){.vf span{animation:none;top:50%}}
+.drop{position:relative;display:flex;align-items:center;gap:14px;padding:14px;border:2px dashed var(--red);border-radius:14px;background:var(--panel);cursor:pointer}
+.drop:hover,.drop.over{background:#3A2A1C}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.thumb{flex:none;width:72px;height:72px;border-radius:10px;background:var(--bg);color:var(--red);display:grid;place-items:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.dtxt{display:grid;gap:2px;font-size:14px;color:var(--muted)}
+.dtxt b{color:var(--ink);font-size:16px;overflow-wrap:anywhere}
+.del{margin-top:8px;min-height:36px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;padding:0 12px;cursor:pointer;font:600 14px Figtree,sans-serif}
+input[type=checkbox]{accent-color:var(--red)}
+.paybar[hidden]{display:none!important}
+.scan button,.redeem button{flex:none}
+.scan input,.redeem input{flex:1 1 0}
+@media(max-width:820px){.shop,.staff{grid-template-columns:minmax(0,1fr)}.stick{position:static}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.paybar{display:flex;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));gap:12px;align-items:center;justify-content:space-between;font-weight:600}.paybar button{min-height:46px;border:0;border-radius:12px;background:var(--red);color:var(--on);font:700 15px Figtree,sans-serif;padding:0 16px}.row2{grid-template-columns:minmax(0,1fr)}.logo small{display:none}}
+</style>
+</head>
+<body>
+<div class="preview">Vorschau: Der Gutschein‑Shop startet in Kürze. Hier kann noch nichts gekauft werden.</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="vbLogo" viewBox="84 99 712 360"><path fill="currentColor" d="M 548.003906 282.746094 C 504.609375 282.695312 471.640625 248.699219 471.589844 206.023438 C 471.539062 163.554688 504.566406 129.167969 548.453125 129.285156 C 591.8125 129.402344 625.210938 162.9375 625.179688 206.464844 C 625.148438 249.363281 591.363281 282.761719 548.003906 282.746094 M 548.414062 103.640625 C 489.824219 103.34375 445.929688 148.597656 445.824219 205.710938 C 445.71875 262.847656 488.851562 308.128906 547.941406 308.453125 C 605.84375 308.773438 650.183594 264.078125 650.761719 207.058594 C 651.355469 148.410156 605.839844 103.140625 548.414062 103.640625 "/><path fill="currentColor" d="M 194.671875 257.433594 C 192.714844 264.167969 189.722656 273.910156 185.699219 286.667969 C 180.621094 302.746094 176.171875 316.507812 172.351562 327.960938 C 167.574219 342.230469 164.585938 350.242188 163.378906 352 C 161.417969 354.8125 158.464844 357 154.519531 358.554688 C 150.570312 360.113281 146.386719 360.890625 141.964844 360.890625 C 137.488281 360.890625 133.328125 360.136719 129.484375 358.632812 C 125.636719 357.125 122.710938 354.914062 120.699219 352 C 119.441406 350.34375 116.425781 342.355469 111.648438 328.039062 C 108.179688 317.640625 103.757812 303.875 98.378906 286.746094 C 95.3125 277 92.269531 267.230469 89.253906 257.433594 L 113.535156 257.433594 L 140.15625 336.835938 C 140.304688 337.691406 140.882812 338.117188 141.886719 338.117188 C 142.945312 338.117188 143.671875 337.691406 144.078125 336.835938 L 170.167969 257.433594 Z M 194.671875 257.433594 "/><path fill="currentColor" d="M 222.199219 359.007812 L 199.5 359.007812 L 199.5 256.753906 L 222.199219 256.753906 Z M 222.199219 359.007812 "/><path fill="currentColor" d="M 317.8125 358.476562 L 259.597656 358.476562 C 250.902344 358.476562 243.992188 355.261719 238.863281 348.828125 C 234.238281 342.996094 231.925781 335.882812 231.925781 327.484375 C 231.925781 323.816406 232.414062 320.285156 233.394531 316.890625 C 234.375 313.5 235.847656 310.394531 237.808594 307.578125 C 235.945312 304.917969 234.5 301.832031 233.472656 298.320312 C 232.441406 294.804688 231.925781 291.289062 231.925781 287.777344 C 231.925781 279.394531 234.238281 272.292969 238.863281 266.46875 C 243.992188 259.992188 250.902344 256.753906 259.597656 256.753906 L 317.8125 256.753906 L 317.8125 278.320312 L 263.371094 278.320312 C 260.90625 278.320312 258.957031 279.246094 257.527344 281.101562 C 256.09375 282.953125 255.375 285.128906 255.375 287.632812 C 255.375 290.085938 256.066406 292.1875 257.449219 293.941406 C 258.832031 295.695312 260.804688 296.570312 263.371094 296.570312 L 317.8125 296.570312 L 317.8125 318.664062 L 260.277344 318.664062 C 258.71875 319.367188 257.511719 320.511719 256.660156 322.09375 C 255.804688 323.679688 255.375 325.449219 255.375 327.410156 C 255.375 329.875 256.066406 331.988281 257.449219 333.746094 C 258.832031 335.503906 260.804688 336.382812 263.371094 336.382812 L 317.8125 336.382812 Z M 317.8125 358.476562 "/><path fill="currentColor" d="M 392.390625 278.320312 L 369.242188 278.320312 L 369.242188 359.007812 L 346.921875 359.007812 L 346.921875 278.320312 L 323.847656 278.320312 L 323.847656 256.753906 L 392.390625 256.753906 Z M 392.390625 278.320312 "/><path fill="currentColor" d="M 426.703125 401.433594 C 428.710938 403.996094 430.246094 407.027344 431.300781 410.519531 C 432.359375 414.015625 432.886719 417.597656 432.886719 421.265625 C 432.886719 429.664062 430.570312 436.828125 425.949219 442.757812 C 420.820312 449.34375 413.90625 452.636719 405.210938 452.636719 L 346.921875 452.636719 L 346.921875 431.070312 L 401.441406 431.070312 C 403.902344 431.070312 405.890625 430.09375 407.398438 428.140625 C 408.753906 426.386719 409.433594 424.261719 409.433594 421.757812 C 409.433594 419.304688 408.78125 417.25 407.472656 415.601562 C 406.015625 413.746094 404.003906 412.820312 401.441406 412.820312 L 346.921875 412.820312 L 346.921875 390.050781 L 401.441406 390.050781 C 404.003906 390.050781 406.015625 389.121094 407.472656 387.269531 C 408.78125 385.617188 409.433594 383.5625 409.433594 381.109375 C 409.433594 378.609375 408.78125 376.480469 407.472656 374.730469 C 406.015625 372.777344 404.003906 371.800781 401.441406 371.800781 L 346.921875 371.800781 L 346.921875 350.234375 L 405.210938 350.234375 C 413.855469 350.234375 420.820312 353.597656 426.097656 360.320312 C 430.824219 366.347656 433.1875 373.574219 433.1875 382.007812 C 433.1875 385.722656 432.644531 389.261719 431.566406 392.625 C 430.484375 395.988281 428.863281 398.925781 426.703125 401.433594 "/><path fill="currentColor" d="M 504.898438 430.316406 C 510.277344 430.316406 514.601562 427.175781 517.867188 420.898438 C 520.835938 415.230469 522.316406 408.375 522.316406 400.34375 C 522.316406 392.5625 520.886719 386.011719 518.019531 380.6875 C 514.851562 374.761719 510.476562 371.800781 504.898438 371.800781 L 479.035156 371.800781 C 473.503906 371.800781 469.15625 374.761719 465.988281 380.6875 C 463.125 386.011719 461.691406 392.5625 461.691406 400.34375 C 461.691406 408.375 463.148438 415.230469 466.0625 420.898438 C 469.28125 427.175781 473.605469 430.316406 479.035156 430.316406 Z M 508.667969 452.484375 L 475.261719 452.484375 C 463.25 452.484375 453.773438 447.261719 446.835938 436.8125 C 440.601562 427.46875 437.484375 415.9375 437.484375 402.226562 C 437.484375 388.210938 440.652344 376.304688 446.988281 366.507812 C 454.023438 355.660156 463.449219 350.234375 475.261719 350.234375 L 508.667969 350.234375 C 520.480469 350.234375 529.90625 355.660156 536.945312 366.507812 C 543.28125 376.304688 546.449219 388.210938 546.449219 402.226562 C 546.449219 415.992188 543.355469 427.519531 537.171875 436.8125 C 530.238281 447.261719 520.734375 452.484375 508.667969 452.484375 "/><path fill="currentColor" d="M 696.507812 431.976562 C 696.507812 439.464844 693.691406 445.171875 688.054688 449.09375 C 683.171875 452.460938 676.933594 454.144531 669.335938 454.144531 C 662.59375 454.144531 656.882812 452.234375 652.203125 448.414062 C 647.824219 444.84375 644.125 439.339844 641.109375 431.898438 L 624.804688 376.777344 C 624.25 375.519531 623.570312 374.578125 622.765625 373.949219 C 621.957031 373.320312 621.105469 373.003906 620.199219 373.003906 C 619.042969 373.003906 618.0625 373.507812 617.253906 374.515625 C 616.449219 375.519531 616.046875 376.851562 616.046875 378.511719 L 616.046875 431.898438 C 616.046875 439.441406 613.210938 445.171875 607.535156 449.09375 C 602.664062 452.460938 596.410156 454.144531 588.777344 454.144531 C 582.550781 454.144531 577.074219 451.957031 572.355469 447.585938 C 567.285156 442.859375 563.441406 435.894531 560.828125 426.695312 L 538.980469 351.441406 L 562.207031 351.441406 L 585.359375 426.695312 C 585.359375 427.902344 585.707031 428.984375 586.414062 429.9375 C 587.417969 431.246094 588.449219 431.898438 589.503906 431.898438 C 590.960938 431.898438 591.96875 431.421875 592.523438 430.464844 C 593.074219 429.511719 593.351562 428.253906 593.351562 426.695312 L 593.351562 372.777344 C 593.351562 366.246094 596.113281 360.816406 601.644531 356.492188 C 606.875 352.421875 613.03125 350.382812 620.121094 350.382812 C 626.304688 350.382812 631.707031 351.96875 636.332031 355.132812 C 641.5625 358.707031 645.128906 363.933594 647.039062 370.820312 L 665.289062 426.695312 C 666.144531 429.007812 666.996094 430.539062 667.855469 431.292969 C 668.457031 431.800781 669.183594 432 670.039062 431.898438 C 671.648438 431.445312 672.679688 430.929688 673.132812 430.351562 C 673.585938 429.777344 673.808594 428.554688 673.808594 426.695312 L 673.808594 351.441406 L 696.507812 351.441406 Z M 696.507812 431.976562 "/><path fill="currentColor" d="M 791.371094 452.484375 L 750.574219 452.484375 C 737.703125 452.484375 727.449219 449.21875 719.808594 442.6875 C 713.875 437.617188 709.679688 430.707031 707.214844 421.96875 C 705.605469 416.242188 704.804688 409.988281 704.804688 403.207031 C 704.804688 401.949219 704.828125 400.945312 704.878906 400.191406 C 704.925781 399.4375 705.003906 398.785156 705.105469 398.230469 L 705.105469 350.234375 L 727.800781 350.234375 L 727.800781 398.222656 C 727.800781 406.859375 729.613281 414.144531 733.230469 420.070312 C 737.402344 426.902344 743.183594 430.316406 750.574219 430.316406 L 791.371094 430.316406 Z M 791.371094 452.484375 "/></symbol></svg>
+<header class="top band">
+  <div class="wrap">
+    <div class="logo"><svg aria-label="VietBowl"><use href="#vbLogo"/></svg><small>Potsdamer Platz · Gutscheine</small></div>
+    <div class="tabs" role="group" aria-label="Ansicht">
+      <button id="tShop" aria-pressed="true">Für Gäste</button>
+      <button id="tStaff" aria-pressed="false">Für Mitarbeiter</button>
+    </div>
+  </div>
+</header>
+
+<main id="vShop">
+  <section class="band"><div class="wrap shop">
+    <div class="stick">
+      <h1>Gutschein</h1>
+      <p class="lead">Betrag wählen, Foto und Gruß hinzufügen, mit Karte bezahlen. Der Gutschein kommt sofort als PDF per E‑Mail.</p>
+      <div class="card" aria-label="Vorschau des Gutscheins"><svg id="cardSvg" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice"></svg></div>
+      <div class="facts">
+        <div><b>Sofort per E‑Mail</b>PDF mit QR‑Code</div>
+        <div><b>Teilweise einlösbar</b>Restbetrag bleibt gültig</div>
+        <div><b>2 Jahre gültig</b>bis 30.11.2028</div>
+      </div>
+    </div>
+
+    <form id="buy" novalidate>
+      <fieldset>
+        <legend>Betrag</legend>
+        <div class="chips" id="chips"></div>
+        <div style="margin-top:10px">
+          <input id="custom" inputmode="numeric" placeholder="Eigener Betrag in € (10–500)" aria-label="Eigener Betrag">
+          <div class="err" id="amtErr" hidden>Bitte einen Betrag zwischen 10 und 500 € eingeben.</div>
+        </div>
+      </fieldset>
+      <div>
+        <span class="l">Eigenes Foto (optional)</span>
+        <label class="drop" id="drop" for="photo">
+          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic">
+          <span class="thumb" id="thumb"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg></span>
+          <span class="dtxt"><b id="photoName">Foto hochladen</b><span id="photoHint">Hier klicken oder Bild hineinziehen. JPG, PNG oder HEIC, bis 10 MB.</span></span>
+        </label>
+        <button type="button" id="photoDel" class="del" hidden>Foto entfernen</button>
+        <div class="hint">Das Foto erscheint rechts auf dem Gutschein. Ohne Foto zeigen wir unsere Pho‑Schale.</div>
+      </div>
+      <div><label class="l" for="msg">Persönlicher Gruß</label><textarea id="msg" rows="3" maxlength="140">Alles Gute zum Geburtstag! Lass es dir schmecken.</textarea><div class="hint" id="msgCount"></div></div>
+      <div class="row2">
+        <div><label class="l" for="mail">Ihre E‑Mail</label><input id="mail" type="email" value="jonas@example.de"></div>
+        <div><label class="l" for="name">Ihr Name</label><input id="name" value="Jonas Weber"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="gift"> Gutschein direkt an die beschenkte Person senden</label>
+      <div id="giftBox" class="row2" hidden><div><label class="l" for="gmail">E‑Mail der beschenkten Person</label><input id="gmail" type="email" placeholder="name@example.de"></div><div><label class="l" for="gname">Name der beschenkten Person</label><input id="gname" placeholder="z. B. Linh Nguyen"></div></div>
+      <label class="check"><input type="checkbox" id="agb" checked> Ich akzeptiere die AGB und habe die Widerrufsbelehrung gelesen.</label>
+      <button class="pay" id="payBtn" type="submit">Weiter zur Zahlung · 50,00 €</button>
+      <div class="secure">Sichere Zahlung mit Stripe: Karte, Apple Pay, Google Pay, Klarna</div>
+      <div class="done" id="done" hidden></div>
+    </form>
+  </div></section>
+
+  <section class="band how"><div class="wrap">
+    <div class="steps">
+      <div><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#15110E" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></div><h3>Bezahlen</h3><p>Online mit Karte über Stripe. Keine Registrierung nötig.</p></div>
+      <div><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#15110E" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></div><h3>Per E‑Mail erhalten</h3><p>PDF zum Ausdrucken oder einfach auf dem Handy zeigen.</p></div>
+      <div><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#15110E" stroke-width="2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z"/></svg></div><h3>Im Restaurant einlösen</h3><p>QR‑Code an der Kasse zeigen. Marlene‑Dietrich‑Platz 1, 10785 Berlin.</p></div>
+    </div>
+  </div></section>
+</main>
+
+<main id="vStaff" hidden>
+  <section class="band"><div class="wrap staff">
+    <div>
+      <h1>Gutschein prüfen</h1>
+      <p class="lead">Code eingeben oder QR‑Code mit der Handykamera scannen. Nur für angemeldete Mitarbeiter.</p>
+      <button type="button" class="qrbtn" id="qrBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M7 12h10"/></svg>QR‑Code scannen</button>
+      <div class="cam" id="cam" hidden><div class="vf"><span></span></div><p id="camTxt">Kamera auf den QR‑Code richten…</p><button type="button" class="del" id="camX">Abbrechen</button></div>
+      <p class="note" style="margin:14px 0 8px">oder Code von Hand eingeben</p>
+      <form id="check" class="scan"><input id="code" value="VBM-7K4Q-29TX" aria-label="Gutscheincode"><button>Prüfen</button></form>
+      <p class="note" style="margin-top:12px">Zum Ausprobieren: VBM-7K4Q-29TX (gültig) oder VBM-0000-0000 (unbekannt).</p>
+    </div>
+    <div class="result" id="res"></div>
+  </div></section>
+</main>
+
+<section class="band" style="border-top:1px solid var(--line)"><footer><div class="wrap">
+  <span>VietBowl Potsdamer Platz · Marlene‑Dietrich‑Platz 1, 10785 Berlin · 030 25931200</span>
+  <span><a href="#">Impressum</a> · <a href="#">AGB</a> · <a href="#">Widerruf</a> · <a href="#">Datenschutz</a></span>
+</div></footer></section>
+<p class="note band" style="padding-block:0 20px">Entwurf: Namen, E‑Mails und Codes sind Beispieldaten. Es wird nichts bezahlt oder gesendet.</p>
+
+<div class="paybar" id="paybar"><span id="pbAmt">50,00 €</span><button id="pbBtn">Weiter zur Zahlung</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const presets=[25,50,75,100,150,200];
+let amount=50;let photo=null;
+
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+seed=7;let qr='';for(let y=0;y<11;y++)for(let x=0;x<11;x++){const fin=(x<3&&y<3)||(x>7&&y<3)||(x<3&&y>7);if(fin||rnd()>.5)qr+=`<rect x="${x*6}" y="${y*6}" width="6" height="6"/>`}
+
+const bowl=`<g transform="translate(440,215)">
+ <ellipse cx="0" cy="118" rx="150" ry="18" fill="#000" opacity=".35"/>
+ <g stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55">
+  <path d="M-50 -40c-18-24 18-36 0-62s14-38 0-58"><animate attributeName="opacity" values=".3;.9;.3" dur="4s" repeatCount="indefinite"/></path>
+  <path d="M0 -50c-18-24 18-36 0-62s14-38 0-58"><animate attributeName="opacity" values=".9;.3;.9" dur="4s" repeatCount="indefinite"/></path>
+  <path d="M50 -40c-18-24 18-36 0-62"/></g>
+ <path d="M-150 0h300c0 70-60 112-150 112S-150 70-150 0z" fill="#fff"/>
+ <path d="M-150 0h300c-6 26-20 46-40 62h-220c-20-16-34-36-40-62z" fill="#F4ECE5"/>
+ <path d="M-150 0h300c0 70-60 112-150 112S-150 70-150 0z" fill="none" stroke="#F68712" stroke-width="4" stroke-dasharray="2 10"/>
+ <ellipse cx="0" cy="0" rx="150" ry="22" fill="#c46a2b"/>
+ <ellipse cx="0" cy="-2" rx="138" ry="16" fill="#d9833a"/>
+ <g fill="#f3e2c0">${Array.from({length:9},(_,i)=>`<path d="M${-110+i*26} -4q8 -8 16 0" stroke="#f3e2c0" stroke-width="3" fill="none"/>`).join('')}</g>
+ <ellipse cx="-60" cy="-4" rx="28" ry="7" fill="#8a3b2a"/><ellipse cx="-22" cy="2" rx="26" ry="6" fill="#9b4532"/>
+ <g fill="#3f9a5c"><ellipse cx="40" cy="-6" rx="14" ry="5" transform="rotate(-20 40 -6)"/><ellipse cx="62" cy="0" rx="13" ry="5" transform="rotate(25 62 0)"/><ellipse cx="80" cy="-8" rx="12" ry="4"/></g>
+ <circle cx="105" cy="-2" r="10" fill="#b6d96a"/><circle cx="105" cy="-2" r="6" fill="#d9ef9a"/>
+ <circle cx="12" cy="-6" r="4" fill="#e23b2e"/><circle cx="22" cy="-2" r="3.5" fill="#e23b2e"/>
+ <path d="M120 -150 L30 -6" stroke="#5a3a22" stroke-width="7" stroke-linecap="round"/><path d="M140 -140 L50 0" stroke="#7a5233" stroke-width="7" stroke-linecap="round"/>
+</g>`;
+
+function card(){
+  const msg=$('msg').value.trim();
+  $('cardSvg').innerHTML=`
+  <rect width="640" height="400" fill="#1F1915"/>
+  <g fill="#3A3029">${Array.from({length:14},(_,i)=>`<circle cx="${520+ (i%2)*30}" cy="${i*30}" r="2.5"/>`).join('')}</g>
+  <path d="M0 330 Q160 300 320 340 T640 320 V400 H0z" fill="#2A221D"/>
+  ${photo?`<defs><clipPath id="pc"><rect x="340" y="28" width="272" height="344" rx="14"/></clipPath></defs><image href="${photo}" x="340" y="28" width="272" height="344" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)"/>`:bowl}
+  <svg x="36" y="30" width="104" height="53" color="#F68712"><use href="#vbLogo"/></svg>
+  <text x="150" y="76" fill="#AA9D92" font-family="Figtree" font-size="14">Potsdamer Platz · Gutschein</text>
+  <text x="36" y="168" fill="#F5CF4F" font-family="Bagel Fat One" font-size="68">${esc(eur(amount).replace(',00',''))}</text>
+  <foreignObject x="36" y="190" width="240" height="72"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#CDBFB3;font:14px/1.4 Figtree,sans-serif;overflow:hidden;max-height:60px">${esc(msg)}</div></foreignObject>
+  <g transform="translate(36,322)"><rect x="-6" y="-6" width="78" height="78" rx="6" fill="#fff"/><g fill="#1c1414">${qr}</g></g>
+  <text x="124" y="356" fill="#F68712" font-family="Figtree" font-weight="800" font-size="18" letter-spacing="1">VBM-7K4Q-29TX</text>
+  <text x="124" y="378" fill="#AA9D92" font-family="Figtree" font-size="12">Gültig bis 30.11.2028</text>`;
+  $('payBtn').textContent='Weiter zur Zahlung · '+eur(amount);
+  $('pbAmt').textContent=eur(amount);
+  $('msgCount').textContent=$('msg').value.length+' / 140 Zeichen';
+}
+function chips(){
+  $('chips').innerHTML=presets.map(p=>`<button type="button" data-v="${p}" aria-pressed="${p===amount&&!$('custom').value}">${p} €</button>`).join('');
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;amount=+b.dataset.v;$('custom').value='';$('amtErr').hidden=true;chips();card()});
+$('custom').addEventListener('input',e=>{const v=parseInt(e.target.value.replace(/\D/g,''),10);const ok=v>=10&&v<=500;$('amtErr').hidden=ok||!e.target.value;if(ok){amount=v}chips();card()});
+['msg'].forEach(id=>$(id).addEventListener('input',card));
+const NOPHOTO=$('thumb').innerHTML;
+function setPhoto(f){if(!f)return;if(!/^image\//.test(f.type)&&!/\.heic$/i.test(f.name)){$('photoHint').textContent='Bitte eine Bilddatei wählen.';return}if(f.size>10e6){$('photoHint').textContent='Datei ist größer als 10 MB.';return}const r=new FileReader();r.onload=()=>{photo=r.result;$('thumb').innerHTML='';const im=new Image();im.src=photo;im.alt='';$('thumb').append(im);$('photoName').textContent=f.name;$('photoHint').textContent='Zum Ändern erneut klicken.';$('photoDel').hidden=false;card()};r.readAsDataURL(f)}
+$('photo').addEventListener('change',e=>setPhoto(e.target.files[0]));
+['dragenter','dragover'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')}));
+['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,()=>$('drop').classList.remove('over')));
+$('drop').addEventListener('drop',e=>{e.preventDefault();setPhoto(e.dataTransfer.files[0])});
+$('photoDel').addEventListener('click',()=>{photo=null;$('photo').value='';$('thumb').innerHTML=NOPHOTO;$('photoName').textContent='Foto hochladen';$('photoHint').textContent='Hier klicken oder Bild hineinziehen. JPG, PNG oder HEIC, bis 10 MB.';$('photoDel').hidden=true;card()});
+$('gift').addEventListener('change',e=>{$('giftBox').hidden=!e.target.checked});
+$('buy').addEventListener('submit',e=>{e.preventDefault();const d=$('done');
+  if(!$('agb').checked){d.hidden=false;d.innerHTML='Bitte AGB bestätigen.';return}
+  d.hidden=false;d.innerHTML=`<b>So geht es weiter:</b> Im echten Shop öffnet sich jetzt die Stripe‑Bezahlseite über ${esc(eur(amount))}. Nach der Zahlung wird der Code erstellt und das PDF an ${esc($('mail').value)} gesendet. In diesem Entwurf passiert nichts.`});
+$('pbBtn').addEventListener('click',()=>$('payBtn').click());
+
+/* staff mock */
+const db={'VBM-7K4Q-29TX':{value:100,sold:'14.11.2026',log:[['22.11.2026 · Tisch 12',-38.5]]}};
+function check(){
+  const c=$('code').value.trim().toUpperCase(),v=db[c],r=$('res');
+  if(!v){r.innerHTML=`<div class="head bad"><span>Code nicht gefunden</span></div><div class="body"><span class="note">Bitte Schreibweise prüfen oder Gast nach der Bestell‑E‑Mail fragen.</span></div>`;return}
+  const bal=v.value+v.log.reduce((s,x)=>s+x[1],0);
+  r.innerHTML=`<div class="head"><div><div style="font-size:14px;opacity:.9">Restguthaben · ${esc(c)}</div><div class="bal">${eur(bal)}</div></div><span>${bal>0?'Gültig':'Aufgebraucht'}</span></div>
+  <div class="body">
+    <form class="redeem" id="red"><input id="ramt" inputmode="decimal" placeholder="Betrag einlösen, z. B. 42,90" aria-label="Betrag einlösen"><button>Einlösen</button></form>
+    <div class="err" id="rErr" hidden></div>
+    <ul class="log"><li><span>Verkauft am ${esc(v.sold)}</span><span>${eur(v.value)}</span></li>${v.log.map(x=>`<li><span>Eingelöst ${esc(x[0])}</span><span>${eur(x[1])}</span></li>`).join('')}</ul>
+    <span class="note">Gültig bis 30.11.2028 · keine Barauszahlung</span>
+  </div>`;
+  $('red').addEventListener('submit',e=>{e.preventDefault();const n=parseFloat($('ramt').value.replace(',','.'));
+    if(!(n>0)||n>bal){$('rErr').hidden=false;$('rErr').textContent=n>bal?'Betrag ist höher als das Restguthaben.':'Bitte gültigen Betrag eingeben.';return}
+    const t=new Date();v.log.push([t.toLocaleDateString('de-DE')+' · jetzt',-Math.round(n*100)/100]);check()});
+}
+$('check').addEventListener('submit',e=>{e.preventDefault();check()});
+let camT;
+$('qrBtn').addEventListener('click',()=>{$('cam').hidden=false;$('camTxt').textContent='Kamera auf den QR‑Code richten…';clearTimeout(camT);camT=setTimeout(()=>{$('camTxt').textContent='Erkannt: VBM-7K4Q-29TX';$('code').value='VBM-7K4Q-29TX';check();setTimeout(()=>{$('cam').hidden=true},700)},1600)});
+$('camX').addEventListener('click',()=>{clearTimeout(camT);$('cam').hidden=true});
+
+function view(s){$('vShop').hidden=s;$('vStaff').hidden=!s;$('paybar').hidden=s;$('tShop').setAttribute('aria-pressed',!s);$('tStaff').setAttribute('aria-pressed',s);if(s)check()}
+$('tShop').addEventListener('click',()=>view(false));$('tStaff').addEventListener('click',()=>view(true));
+chips();card();
+}
+</script>
+</body>
+</html>
