@@ -18,9 +18,9 @@ const C = {
 };
 const FONT_URLS = {
   display: "https://gutschein.vietbowlmitte.de/fonts/BagelFatOne-latin.ttf",
-  regular: "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bevietnampro/BeVietnamPro-Regular.ttf",
-  semibold: "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bevietnampro/BeVietnamPro-SemiBold.ttf",
-  bold: "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bevietnampro/BeVietnamPro-Bold.ttf",
+  regular: "https://gutschein.vietbowlmitte.de/fonts/BeVietnamPro-Regular.ttf",
+  semibold: "https://gutschein.vietbowlmitte.de/fonts/BeVietnamPro-SemiBold.ttf",
+  bold: "https://gutschein.vietbowlmitte.de/fonts/BeVietnamPro-Bold.ttf",
 };
 const fontCache: Record<string, Uint8Array | null> = {};
 async function fontBytes(k: keyof typeof FONT_URLS) {
