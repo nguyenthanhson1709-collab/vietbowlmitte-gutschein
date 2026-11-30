@@ -49,8 +49,6 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.08 "Bagel Fat One",Figtree,sans-serif;lette
 .stick{position:sticky;top:16px}
 .card{aspect-ratio:1.6;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45);position:relative;background:var(--herb);border:1px solid var(--line)}
 .card svg{position:absolute;inset:0;width:100%;height:100%}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:18px;font-size:14px;color:var(--muted)}
-.facts b{display:block;color:var(--ink);font-size:15px}
 form{display:grid;gap:20px}
 fieldset{border:0;padding:0;margin:0}
 legend,label.l{font-weight:600;margin-bottom:8px;display:block}
@@ -136,13 +134,8 @@ input[type=checkbox]{accent-color:var(--red)}
   <section class="band"><div class="wrap shop">
     <div class="stick">
       <h1>Gutschein</h1>
-      <p class="lead">Betrag wählen, Motiv oder Foto und Gruß hinzufügen, mit Karte bezahlen. Der Gutschein kommt sofort als PDF per E‑Mail.</p>
+      <p class="lead">Betrag wählen, Motiv oder Foto und Gruß hinzufügen, mit Karte bezahlen. Der Gutschein kommt sofort als PDF per E‑Mail und ist 2 Jahre gültig. Teilweise einlösbar, der Restbetrag bleibt gültig.</p>
       <div class="card" aria-label="Vorschau des Gutscheins"><svg id="cardSvg" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice"></svg></div>
-      <div class="facts">
-        <div><b>Sofort per E‑Mail</b>PDF mit QR‑Code</div>
-        <div><b>Teilweise einlösbar</b>Restbetrag bleibt gültig</div>
-        <div><b>2 Jahre gültig</b>bis <span id="validTxt"></span></div>
-      </div>
     </div>
 
     <form id="buy" novalidate>
@@ -208,7 +201,6 @@ const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDi
 const presets=[25,50,75,100,150,200];
 let amount=50;let photo=null;let photoCard=null;
 const VALID=(()=>{const d=new Date();d.setFullYear(d.getFullYear()+2);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'})})();
-$('validTxt').textContent=VALID;
 
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 seed=7;let qr='';for(let y=0;y<11;y++)for(let x=0;x<11;x++){const fin=(x<3&&y<3)||(x>7&&y<3)||(x<3&&y>7);if(fin||rnd()>.5)qr+=`<rect x="${x*6}" y="${y*6}" width="6" height="6"/>`}
