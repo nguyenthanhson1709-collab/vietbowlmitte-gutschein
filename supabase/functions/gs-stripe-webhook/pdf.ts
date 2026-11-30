@@ -1,5 +1,5 @@
 // Gutschein-PDF (A4), gleiches Design wie gutschein.vietbowlmitte.de:
-// dunkler Kopf mit Logo, Karte mit Betrag, Gruß, QR-Code + Code unten links, Foto (oder Standardbild) rechts.
+// dunkler Kopf mit Logo, Karte mit Betrag, Gruß, QR-Code + Code unten links, Kundenfoto rechts oder Sektgläser als Kartenhintergrund.
 import { PDFDocument, rgb, StandardFonts, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } from "npm:pdf-lib@1.17.1";
 import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
 import QRCode from "npm:qrcode@1.5.3";
@@ -35,7 +35,7 @@ const dmy = (iso: string) => { const [y, m, d] = iso.slice(0, 10).split("-"); re
 let DEFAULT_IMG: Uint8Array | null = null;
 async function defaultImage() {
   if (!DEFAULT_IMG) {
-    const r = await fetch("https://gutschein.vietbowlmitte.de/img/default.jpg");
+    const r = await fetch("https://gutschein.vietbowlmitte.de/img/default-card.jpg");
     if (!r.ok) throw new Error("default image " + r.status);
     DEFAULT_IMG = new Uint8Array(await r.arrayBuffer());
   }
@@ -67,6 +67,15 @@ export async function buildVoucherPdf(v: VoucherPdf): Promise<Uint8Array> {
     if (line) out.push(line); return out;
   };
 
+  // Bild füllt das Rechteck (wie CSS object-fit: cover), Rest abgeschnitten
+  const drawCover = (img: { width: number; height: number }, x: number, y: number, w: number, h: number, align: "center" | "right") => {
+    const sc = Math.max(w / img.width, h / img.height), iw = img.width * sc, ih = img.height * sc;
+    const ix = align === "right" ? x + w - iw : x + (w - iw) / 2;
+    p.pushOperators(pushGraphicsState(), rectangle(x, y, w, h), clip(), endPath());
+    p.drawImage(img as any, { x: ix, y: y + (h - ih) / 2, width: iw, height: ih });
+    p.pushOperators(popGraphicsState());
+  };
+
   // ---------- Kopf ----------
   const bandH = 440;
   p.drawRectangle({ x: 0, y: H - bandH, width: W, height: bandH, color: C.bg });
@@ -78,6 +87,8 @@ export async function buildVoucherPdf(v: VoucherPdf): Promise<Uint8Array> {
   // ---------- Karte ----------
   const cx = M, cw = W - 2 * M, ctop = H - 118, cbot = H - bandH;
   p.drawRectangle({ x: cx, y: cbot, width: cw, height: ctop - cbot, color: C.card, borderColor: C.line, borderWidth: 0.8 });
+  // Ohne Kundenfoto: Sektgläser als Hintergrund über die ganze Karte, links in die Kartenfarbe auslaufend
+  if (!v.photo) drawCover(await doc.embedJpg(await defaultImage()), cx, cbot, cw, ctop - cbot, "right");
   const pad = 28;
   const amt = euro(v.value).replace(",00", "");
   text(amt, cx + pad, ctop - pad - 50, 54, F.display, C.gold);
@@ -94,15 +105,10 @@ export async function buildVoucherPdf(v: VoucherPdf): Promise<Uint8Array> {
   text(v.code, qx + qrBox + 12, qy + 30, 13, F.bold, C.orange);
   text(`Gültig bis ${dmy(v.validUntil)}`, qx + qrBox + 12, qy + 15, 8.5, F.reg, C.soft);
 
-  // Foto rechts (ohne Kundenfoto: Standardbild mit Sektgläsern)
-  const px = cx + cw - pad - 210, pw = 210, py = cbot + pad, ph = ctop - cbot - 2 * pad;
-  const ph0 = v.photo ?? { bytes: await defaultImage(), type: "jpg" as const };
-  {
-    const img = ph0.type === "png" ? await doc.embedPng(ph0.bytes) : await doc.embedJpg(ph0.bytes);
-    const sc = Math.max(pw / img.width, ph / img.height), iw = img.width * sc, ih = img.height * sc;
-    p.pushOperators(pushGraphicsState(), rectangle(px, py, pw, ph), clip(), endPath());
-    p.drawImage(img, { x: px + (pw - iw) / 2, y: py + (ph - ih) / 2, width: iw, height: ih });
-    p.pushOperators(popGraphicsState());
+  // Kundenfoto rechts
+  if (v.photo) {
+    const img = v.photo.type === "png" ? await doc.embedPng(v.photo.bytes) : await doc.embedJpg(v.photo.bytes);
+    drawCover(img, cx + cw - pad - 210, cbot + pad, 210, ctop - cbot - 2 * pad, "center");
   }
 
   // ---------- Oranger Streifen ----------
