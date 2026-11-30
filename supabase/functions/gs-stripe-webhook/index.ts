@@ -65,7 +65,8 @@ ${msg}
 <p style="margin:0 0 6px;font-size:14px;line-height:1.5;color:#4a4039">Den Gutschein im Anhang einfach ausdrucken oder auf dem Handy zeigen. Teileinlösung ist möglich, der Rest bleibt auf dem Gutschein.</p>
 </td></tr>
 <tr><td style="background:#faf6f1;padding:18px 28px;font-size:13px;line-height:1.6;color:#7a6e64">
-<b style="color:#211A15">${NAME}</b><br>${ADDRESS}<br>030 25931200 · <a href="mailto:${FROM}" style="color:#7a6e64">${FROM}</a></td></tr>
+<b style="color:#211A15">${NAME}</b><br>${ADDRESS}<br>030 25931200 · <a href="mailto:${FROM}" style="color:#7a6e64">${FROM}</a><br>
+<span style="font-size:12px">Vietbowl Mitte GmbH · <a href="${SITE}/impressum/" style="color:#7a6e64">Impressum</a> · <a href="${SITE}/agb/" style="color:#7a6e64">AGB</a> · <a href="${SITE}/widerruf/" style="color:#7a6e64">Widerruf</a> · <a href="${SITE}/datenschutz/" style="color:#7a6e64">Datenschutz</a></span></td></tr>
 </table></td></tr></table></body></html>`;
 }
 
