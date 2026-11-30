@@ -69,7 +69,7 @@ ${msg}
 </table></td></tr></table></body></html>`;
 }
 
-async function fulfil(orderId: string, sessionId: string) {
+async function fulfil(orderId: string, sessionId: string, live: boolean) {
   const { data: o } = await db.from("gs_orders").select("*").eq("id", orderId).maybeSingle();
   if (!o) throw new Error("order not found");
   if (o.mail_sent_at) return "already done";
@@ -86,7 +86,7 @@ async function fulfil(orderId: string, sessionId: string) {
     const ins = await db.from("gs_vouchers").insert({
       restaurant_id: o.restaurant_id, code, value: o.amount, valid_until: valid,
       buyer_name: o.buyer_name, buyer_email: o.buyer_email, recipient_name: o.recipient_name, recipient_email: o.recipient_email,
-      message: o.message, photo_path: o.photo_path, source: "online", stripe_session: sessionId,
+      message: o.message, photo_path: o.photo_path, source: live ? "online" : "test", stripe_session: sessionId, // Stripe-Testmodus zählt nicht in der Übersicht
     }).select("*").single();
     if (ins.error) {
       // zweites Event gleichzeitig: Gutschein existiert schon
@@ -152,7 +152,7 @@ Deno.serve(async (req) => {
   if (!paidEvent || s.payment_status !== "paid") return new Response("ignored");
 
   try {
-    return new Response(await fulfil(orderId, s.id));
+    return new Response(await fulfil(orderId, s.id, s.livemode === true));
   } catch (e) {
     const msg = String((e as Error)?.message ?? e).slice(0, 300);
     await db.from("gs_orders").update({ mail_error: msg }).eq("id", orderId);
