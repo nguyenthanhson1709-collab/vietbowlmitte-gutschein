@@ -10,3 +10,4 @@ Die Gutschein-Tabellen liegen im Supabase-Projekt **nha-hang-app** (ctjttdnkauhn
 
 Migrationen: 050_gs_vouchers, 051_gs_revoke_helpers (angewendet am 30.11.2026), 052_gs_quantity (Anzahl pro Bestellung, Datei supabase/052_gs_quantity.sql).
 Testgutschein: VBM-TEST-2026 (50 €, source = test).
+Anzahl pro Bestellung: 1–30 Gutscheine, ein PDF mit einer Seite pro Gutschein (seit 07.12.2026).
