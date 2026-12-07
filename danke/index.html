@@ -53,7 +53,7 @@ async function poll(){
   n++;let j=null;
   try{const r=await fetch(API+'?o='+encodeURIComponent(o),{headers:{apikey:ANON,Authorization:'Bearer '+ANON}});j=await r.json()}catch{}
   if(j&&j.sent){
-    show(ok+'<h1>Vielen Dank!</h1><p>Ihr Gutschein über <b>'+esc(eur(j.amount))+'</b> ist unterwegs.</p><p>Wir haben das PDF an <b>'+esc(j.to)+'</b> geschickt'+(j.gift_to?' und an <b>'+esc(j.gift_to)+'</b>':'')+'. Schauen Sie bitte auch im Spam‑Ordner nach.</p><a class="btn" href="../">Noch einen Gutschein kaufen</a>');return}
+    show(ok+'<h1>Vielen Dank!</h1><p>'+(j.quantity>1?'Ihre '+j.quantity+' Gutscheine über je <b>'+esc(eur(j.amount))+'</b> sind':'Ihr Gutschein über <b>'+esc(eur(j.amount))+'</b> ist')+' unterwegs.</p><p>Wir haben das PDF an <b>'+esc(j.to)+'</b> geschickt'+(j.gift_to?' und an <b>'+esc(j.gift_to)+'</b>':'')+'. Schauen Sie bitte auch im Spam‑Ordner nach.</p><a class="btn" href="../">Weitere Gutscheine kaufen</a>');return}
   if(j&&(j.status==='failed'||j.status==='expired')){
     show('<h1>Zahlung nicht abgeschlossen</h1><p>Es wurde nichts belastet. Sie können es gerne noch einmal versuchen.</p><a class="btn" href="../">Zurück zum Shop</a>');return}
   if(n>=20){

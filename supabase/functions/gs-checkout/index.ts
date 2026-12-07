@@ -1,5 +1,5 @@
 // Tạo đơn Gutschein + phiên thanh toán Stripe Checkout.
-// Body: { amount, message, buyer_name, buyer_email, gift, recipient_name, recipient_email, photo?: "data:image/jpeg;base64,..." }
+// Body: { amount, quantity (1–30), message, buyer_name, buyer_email, gift, recipient_name, recipient_email, photo?: "data:image/jpeg;base64,..." }
 // Trả { url } để trình duyệt chuyển sang trang thanh toán của Stripe.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -35,6 +35,8 @@ Deno.serve(async (req) => {
   try { b = await req.json(); } catch { return json({ error: "body" }, 400); }
   const amount = Math.round(Number(b.amount) * 100) / 100;
   if (!(amount >= 10 && amount <= 500)) return json({ error: "amount" }, 400);
+  const quantity = b.quantity === undefined ? 1 : Number(b.quantity);
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 30) return json({ error: "quantity" }, 400);
   const buyer_name = clean(b.buyer_name, 80);
   const buyer_email = clean(b.buyer_email, 120).toLowerCase();
   if (!buyer_name) return json({ error: "buyer_name" }, 400);
@@ -58,7 +60,7 @@ Deno.serve(async (req) => {
   }
 
   const { error: oErr } = await db.from("gs_orders").insert({
-    id, restaurant_id: RID, amount, buyer_name, buyer_email, gift,
+    id, restaurant_id: RID, amount, quantity, buyer_name, buyer_email, gift,
     recipient_name: recipient_name || null, recipient_email: recipient_email || null,
     message: message || null, photo_path,
   });
@@ -72,8 +74,8 @@ Deno.serve(async (req) => {
     client_reference_id: id,
     "metadata[order_id]": id,
     "payment_intent_data[metadata][order_id]": id,
-    "payment_intent_data[description]": `Gutschein ${euro} € VietBowl Potsdamer Platz`,
-    "line_items[0][quantity]": "1",
+    "payment_intent_data[description]": `${quantity > 1 ? quantity + " × " : ""}Gutschein ${euro} € VietBowl Potsdamer Platz`,
+    "line_items[0][quantity]": String(quantity),
     "line_items[0][price_data][currency]": "eur",
     "line_items[0][price_data][unit_amount]": String(Math.round(amount * 100)),
     "line_items[0][price_data][product_data][name]": `Gutschein ${euro} €`,

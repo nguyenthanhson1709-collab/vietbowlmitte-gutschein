@@ -41,15 +41,19 @@ async function brevo(payload: unknown) {
   if (!r.ok) throw new Error(`brevo ${r.status} ${(await r.text()).slice(0, 200)}`);
 }
 
-function mailHtml(o: any, v: any, forRecipient: boolean) {
+function mailHtml(o: any, vs: any[], forRecipient: boolean) {
+  const v = vs[0], n = vs.length;
+  const what = n > 1 ? `${n} Gutscheine über je <b>${euro(+v.value)}</b>` : `einen Gutschein über <b>${euro(+v.value)}</b>`;
   const hello = forRecipient ? (o.recipient_name || "") : o.buyer_name;
   const intro = forRecipient
-    ? `${esc(o.buyer_name)} schenkt Ihnen einen Gutschein über <b>${euro(+v.value)}</b> für ${NAME}.`
+    ? `${esc(o.buyer_name)} schenkt Ihnen ${what} für ${NAME}.`
     : o.gift
-      ? `vielen Dank für Ihren Einkauf! Der Gutschein über <b>${euro(+v.value)}</b> wurde auch an ${esc(o.recipient_name || o.recipient_email)} geschickt. Hier ist Ihre Kopie.`
-      : `vielen Dank für Ihren Einkauf! Ihr Gutschein über <b>${euro(+v.value)}</b> ist im Anhang als PDF.`;
+      ? `vielen Dank für Ihren Einkauf! ${n > 1 ? `Die ${n} Gutscheine wurden` : "Der Gutschein wurde"} auch an ${esc(o.recipient_name || o.recipient_email)} geschickt. Hier ist Ihre Kopie.`
+      : `vielen Dank für Ihren Einkauf! ${n > 1 ? `Ihre ${n} Gutscheine über je <b>${euro(+v.value)}</b> sind` : `Ihr Gutschein über <b>${euro(+v.value)}</b> ist`} im Anhang als PDF${n > 1 ? " (eine Seite pro Gutschein)" : ""}.`;
   const msg = v.message ? `<p style="margin:0 0 18px;padding:14px 16px;background:#FFF7EE;border-left:4px solid #F68712;font-size:16px;line-height:1.5;color:#211A15">${esc(v.message)}</p>` : "";
   const row = (k: string, x: string) => `<tr><td style="padding:8px 0;color:#7a6e64;font-size:14px;border-bottom:1px solid #f0e8df;width:42%">${k}</td><td style="padding:8px 0;font-size:15px;font-weight:bold;color:#211A15;border-bottom:1px solid #f0e8df">${x}</td></tr>`;
+  const rows = (n > 1 ? row("Anzahl", String(n)) + row("Wert je Gutschein", euro(+v.value)) : row("Wert", euro(+v.value)))
+    + row(n > 1 ? "Codes" : "Code", vs.map((x) => x.code).join("<br>")) + row("Gültig bis", dmy(v.valid_until));
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head>
 <body style="margin:0;padding:0;background:#f4efe9">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe9;padding:24px 12px"><tr><td align="center">
@@ -57,12 +61,12 @@ function mailHtml(o: any, v: any, forRecipient: boolean) {
 <tr><td style="background:#15110E;padding:22px 28px;text-align:center"><img src="${LOGO}" width="120" alt="VietBowl" style="display:inline-block;width:120px;height:auto;border:0"><div style="color:#F7A21B;font-size:12px;letter-spacing:3px;margin-top:6px">POTSDAMER PLATZ</div></td></tr>
 <tr><td style="height:5px;background:#F68712"></td></tr>
 <tr><td style="padding:28px">
-<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3">${forRecipient ? "Ein Gutschein für Sie" : "Ihr Gutschein"}</h1>
+<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3">${forRecipient ? (n > 1 ? "Gutscheine für Sie" : "Ein Gutschein für Sie") : (n > 1 ? "Ihre Gutscheine" : "Ihr Gutschein")}</h1>
 <p style="margin:0 0 6px;font-size:15px">Hallo${hello ? " " + esc(hello) : ""},</p>
 <p style="margin:0 0 18px;font-size:15px;line-height:1.5;color:#4a4039">${intro}</p>
 ${msg}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px">${row("Wert", euro(+v.value))}${row("Code", v.code)}${row("Gültig bis", dmy(v.valid_until))}</table>
-<p style="margin:0 0 6px;font-size:14px;line-height:1.5;color:#4a4039">Den Gutschein im Anhang einfach ausdrucken oder auf dem Handy zeigen. Teileinlösung ist möglich, der Rest bleibt auf dem Gutschein.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px">${rows}</table>
+<p style="margin:0 0 6px;font-size:14px;line-height:1.5;color:#4a4039">${n > 1 ? "Jede Seite im PDF ist ein eigener Gutschein mit eigenem QR-Code. Einfach ausdrucken oder auf dem Handy zeigen." : "Den Gutschein im Anhang einfach ausdrucken oder auf dem Handy zeigen."} Teileinlösung ist möglich, der Rest bleibt auf dem Gutschein.</p>
 </td></tr>
 <tr><td style="background:#faf6f1;padding:18px 28px;font-size:13px;line-height:1.6;color:#7a6e64">
 <b style="color:#211A15">${NAME}</b><br>${ADDRESS}<br>030 25931200 · <a href="mailto:${FROM}" style="color:#7a6e64">${FROM}</a><br>
@@ -74,57 +78,67 @@ async function fulfil(orderId: string, sessionId: string, live: boolean) {
   const { data: o } = await db.from("gs_orders").select("*").eq("id", orderId).maybeSingle();
   if (!o) throw new Error("order not found");
   if (o.mail_sent_at) return "already done";
+  const n = Math.min(30, Math.max(1, o.quantity ?? 1));
 
-  // 1) Gutschein (genau einer pro Bestellung)
-  let v: any = null;
-  if (o.voucher_id) v = (await db.from("gs_vouchers").select("*").eq("id", o.voucher_id).single()).data;
-  if (!v) {
+  // 1) Gutscheine (genau n pro Bestellung; bei Wiederholung werden vorhandene wiederverwendet)
+  const { data: have } = await db.from("gs_vouchers").select("*").eq("order_id", o.id).order("order_idx");
+  const vs: any[] = [];
+  for (const x of have ?? []) if (x.order_idx < n) vs[x.order_idx] = x;
+  if (!vs[0] && o.voucher_id) vs[0] = (await db.from("gs_vouchers").select("*").eq("id", o.voucher_id).single()).data; // ältere Bestellungen
+  const today = berlinDay();
+  const [y, m, d] = today.split("-");
+  const valid = `${+y + 2}-${m}-${d === "29" && m === "02" ? "28" : d}`;
+  for (let i = 0; i < n; i++) {
+    if (vs[i]) continue;
     const { data: code, error: cErr } = await db.rpc("gs_new_code");
     if (cErr || !code) throw new Error("code " + cErr?.message);
-    const today = berlinDay();
-    const [y, m, d] = today.split("-");
-    const valid = `${+y + 2}-${m}-${d === "29" && m === "02" ? "28" : d}`;
     const ins = await db.from("gs_vouchers").insert({
       restaurant_id: o.restaurant_id, code, value: o.amount, valid_until: valid,
       buyer_name: o.buyer_name, buyer_email: o.buyer_email, recipient_name: o.recipient_name, recipient_email: o.recipient_email,
       message: o.message, photo_path: o.photo_path, source: live ? "online" : "test", stripe_session: sessionId, // Stripe-Testmodus zählt nicht in der Übersicht
+      order_id: o.id, order_idx: i,
     }).select("*").single();
     if (ins.error) {
       // zweites Event gleichzeitig: Gutschein existiert schon
-      v = (await db.from("gs_vouchers").select("*").eq("stripe_session", sessionId).single()).data;
-      if (!v) throw new Error("voucher " + ins.error.message);
-    } else v = ins.data;
-    await db.from("gs_orders").update({ status: "paid", paid_at: new Date().toISOString(), voucher_id: v.id, stripe_session: sessionId }).eq("id", o.id);
+      vs[i] = (await db.from("gs_vouchers").select("*").eq("order_id", o.id).eq("order_idx", i).maybeSingle()).data;
+      if (!vs[i]) throw new Error("voucher " + ins.error.message);
+    } else vs[i] = ins.data;
   }
+  if (o.status !== "paid") {
+    await db.from("gs_orders").update({ status: "paid", paid_at: new Date().toISOString(), voucher_id: vs[0].id, stripe_session: sessionId }).eq("id", o.id);
+  }
+  const v = vs[0];
 
-  // 2) PDF
+  // 2) PDF (eine Seite pro Gutschein)
   let photo: { bytes: Uint8Array; type: "jpg" | "png" } | null = null;
   if (v.photo_path) {
     const { data } = await db.storage.from("gs-files").download(v.photo_path);
     if (data) photo = { bytes: new Uint8Array(await data.arrayBuffer()), type: v.photo_path.endsWith(".png") ? "png" : "jpg" };
   }
-  const pdf = await buildVoucherPdf({
-    code: v.code, value: +v.value, message: v.message, validUntil: v.valid_until,
-    createdAt: berlinDay(new Date(v.created_at)), orderNo: o.id.slice(0, 8).toUpperCase(), photo,
-  });
-  const pdf_path = `pdfs/${v.code}.pdf`;
+  const orderNo = o.id.slice(0, 8).toUpperCase();
+  const pdf = await buildVoucherPdf(vs.map((x) => ({
+    code: x.code, value: +x.value, message: x.message, validUntil: x.valid_until,
+    createdAt: berlinDay(new Date(x.created_at)), orderNo, photo,
+  })));
+  const pdf_path = n > 1 ? `pdfs/${orderNo}-${n}x.pdf` : `pdfs/${v.code}.pdf`;
   await db.storage.from("gs-files").upload(pdf_path, pdf, { contentType: "application/pdf", upsert: true });
   await db.from("gs_orders").update({ pdf_path }).eq("id", o.id);
 
   // 3) E-Mails
-  const attachment = [{ name: `Gutschein-${v.code}.pdf`, content: b64(pdf) }];
+  const attachment = [{ name: n > 1 ? `Gutscheine-${n}x-${orderNo}.pdf` : `Gutschein-${v.code}.pdf`, content: b64(pdf) }];
   const sender = { name: NAME, email: FROM };
-  const subject = `Ihr Gutschein über ${euro(+v.value)} – ${NAME}`;
-  await brevo({ sender, replyTo: sender, to: [{ email: o.buyer_email, name: o.buyer_name }], subject, htmlContent: mailHtml(o, v, false), attachment });
+  const subject = n > 1 ? `Ihre ${n} Gutscheine über je ${euro(+v.value)} – ${NAME}` : `Ihr Gutschein über ${euro(+v.value)} – ${NAME}`;
+  await brevo({ sender, replyTo: sender, to: [{ email: o.buyer_email, name: o.buyer_name }], subject, htmlContent: mailHtml(o, vs, false), attachment });
   if (o.gift && o.recipient_email && o.recipient_email !== o.buyer_email) {
     await brevo({ sender, replyTo: sender, to: [{ email: o.recipient_email, name: o.recipient_name || undefined }],
-      subject: `${o.buyer_name} schenkt Ihnen einen Gutschein – ${NAME}`, htmlContent: mailHtml(o, v, true), attachment });
+      subject: `${o.buyer_name} schenkt Ihnen ${n > 1 ? n + " Gutscheine" : "einen Gutschein"} – ${NAME}`, htmlContent: mailHtml(o, vs, true), attachment });
   }
   await db.from("gs_orders").update({ mail_sent_at: new Date().toISOString(), mail_error: null }).eq("id", o.id);
   if (COPY !== "off") {
+    const codes = vs.map((x) => x.code).join(", ");
     await brevo({ sender, to: [{ email: COPY, name: NAME }], replyTo: { email: o.buyer_email, name: o.buyer_name },
-      subject: `[Gutschein verkauft] ${euro(+v.value)} · ${v.code} · ${o.buyer_name}`,
-      htmlContent: `<p>Neuer Online-Gutschein:</p><p><b>${euro(+v.value)}</b> · ${v.code} · gültig bis ${dmy(v.valid_until)}<br>Käufer: ${esc(o.buyer_name)} (${esc(o.buyer_email)})${o.gift ? `<br>Beschenkt: ${esc(o.recipient_name || "")} (${esc(o.recipient_email || "")})` : ""}</p><p><a href="${SITE}/mitarbeiter/">Übersicht öffnen</a></p>` }).catch(() => {});
+      subject: `[Gutschein verkauft] ${n > 1 ? n + " × " : ""}${euro(+v.value)} · ${n > 1 ? orderNo : v.code} · ${o.buyer_name}`,
+      htmlContent: `<p>Neuer Online-Kauf:</p><p><b>${n > 1 ? n + " × " : ""}${euro(+v.value)}</b>${n > 1 ? ` = ${euro(n * +v.value)}` : ""} · gültig bis ${dmy(v.valid_until)}<br>Codes: ${codes}<br>Käufer: ${esc(o.buyer_name)} (${esc(o.buyer_email)})${o.gift ? `<br>Beschenkt: ${esc(o.recipient_name || "")} (${esc(o.recipient_email || "")})` : ""}</p><p><a href="${SITE}/mitarbeiter/">Übersicht öffnen</a></p>` }).catch(() => {});
   }
   return "sent";
 }

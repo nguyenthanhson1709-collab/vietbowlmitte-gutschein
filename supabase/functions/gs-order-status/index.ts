@@ -1,5 +1,5 @@
 // Status einer Bestellung für die Danke-Seite. GET ?o=<order uuid>
-// Gibt nur Status, Betrag und maskierte E-Mail zurück (keinen Code).
+// Gibt nur Status, Betrag, Anzahl und maskierte E-Mail zurück (keinen Code).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
@@ -25,10 +25,10 @@ Deno.serve(async (req) => {
   const o = new URL(req.url).searchParams.get("o") ?? "";
   if (!UUID.test(o)) return new Response(JSON.stringify({ error: "id" }), { status: 400, headers: h });
   const { data } = await db.from("gs_orders")
-    .select("status, amount, buyer_email, gift, recipient_email, mail_sent_at, created_at").eq("id", o).maybeSingle();
+    .select("status, amount, quantity, buyer_email, gift, recipient_email, mail_sent_at, created_at").eq("id", o).maybeSingle();
   if (!data) return new Response(JSON.stringify({ error: "not_found" }), { status: 404, headers: h });
   return new Response(JSON.stringify({
-    status: data.status, amount: +data.amount, sent: !!data.mail_sent_at,
+    status: data.status, amount: +data.amount, quantity: data.quantity ?? 1, sent: !!data.mail_sent_at,
     to: mask(data.buyer_email), gift_to: data.gift ? mask(data.recipient_email) : null,
   }), { headers: h });
 });

@@ -100,6 +100,11 @@ footer a{color:inherit}
 .vf span{position:absolute;left:8%;right:8%;height:3px;background:var(--red);top:10%;animation:sc 1.4s ease-in-out infinite alternate}
 @keyframes sc{to{top:88%}}
 @media(prefers-reduced-motion:reduce){.vf span{animation:none;top:50%}}
+.qty{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qty button{width:48px;height:48px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:700 22px Figtree,sans-serif;cursor:pointer}
+.qty button:hover{border-color:var(--red)}
+.qty input{width:72px;text-align:center;font-weight:700;font-size:18px}
+.qty .hint{margin:0 0 0 6px}
 .motifs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .motifs button{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:none;color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer;text-align:center}
 .motifs img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;border:2px solid var(--line);transition:border-color .15s,transform .15s}
@@ -146,6 +151,10 @@ input[type=checkbox]{accent-color:var(--red)}
           <input id="custom" inputmode="numeric" placeholder="Eigener Betrag in € (10–500)" aria-label="Eigener Betrag">
           <div class="err" id="amtErr" hidden>Bitte einen Betrag zwischen 10 und 500 € eingeben.</div>
         </div>
+      </fieldset>
+      <fieldset>
+        <legend>Anzahl</legend>
+        <div class="qty"><button type="button" id="qMinus" aria-label="Weniger">−</button><input id="qty" inputmode="numeric" value="1" aria-label="Anzahl Gutscheine"><button type="button" id="qPlus" aria-label="Mehr">+</button><span class="hint" id="qTxt">1–30 Gutscheine, jeder mit eigenem Code</span></div>
       </fieldset>
       <fieldset>
         <legend>Motiv</legend>
@@ -199,7 +208,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const presets=[25,50,75,100,150,200];
-let amount=50;let photo=null;let photoCard=null;
+let amount=50;let qty=1;let photo=null;let photoCard=null;
 const VALID=(()=>{const d=new Date();d.setFullYear(d.getFullYear()+2);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'})})();
 
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -236,8 +245,9 @@ function card(){
   <g transform="translate(36,322)"><rect x="-6" y="-6" width="78" height="78" rx="6" fill="#fff"/><g fill="#1c1414">${qr}</g></g>
   <text x="124" y="356" fill="#F68712" font-family="Figtree" font-weight="800" font-size="18" letter-spacing="1">VBM-XXXX-XXXX</text>
   <text x="124" y="378" fill="#AA9D92" font-family="Figtree" font-size="12">Gültig bis ${VALID}</text>`;
-  $('payBtn').textContent='Weiter zur Zahlung · '+eur(amount);
-  $('pbAmt').textContent=eur(amount);
+  $('payBtn').textContent='Weiter zur Zahlung · '+eur(amount*qty);
+  $('pbAmt').textContent=eur(amount*qty);
+  $('qTxt').textContent=qty>1?`${qty} × ${eur(amount)} = ${eur(amount*qty)}, jeder mit eigenem Code`:'1–30 Gutscheine, jeder mit eigenem Code';
   $('msgCount').textContent=$('msg').value.length+' / 140 Zeichen';
 }
 function chips(){
@@ -246,6 +256,11 @@ function chips(){
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;amount=+b.dataset.v;$('custom').value='';$('amtErr').hidden=true;chips();card()});
 $('custom').addEventListener('input',e=>{const v=parseInt(e.target.value.replace(/\D/g,''),10);const ok=v>=10&&v<=500;$('amtErr').hidden=ok||!e.target.value;if(ok){amount=v}chips();card()});
 ['msg'].forEach(id=>$(id).addEventListener('input',card));
+function setQty(n){qty=Math.min(30,Math.max(1,n|0||1));$('qty').value=qty;card()}
+$('qMinus').addEventListener('click',()=>setQty(qty-1));
+$('qPlus').addEventListener('click',()=>setQty(qty+1));
+$('qty').addEventListener('input',e=>{const v=parseInt(e.target.value.replace(/\D/g,''),10);if(v>=1){qty=Math.min(30,v);card()}});
+$('qty').addEventListener('blur',()=>setQty(qty));
 const MOTIFS=[
   {k:'standard',n:'Standard',g:'Lass es dir schmecken!'},
   {k:'geburtstag',n:'Geburtstag',g:'Alles Gute zum Geburtstag! Lass es dir schmecken.'},
@@ -282,7 +297,7 @@ function compose(src){return new Promise((ok,no)=>{const im=new Image();im.onloa
   const g=x.createLinearGradient(a,0,b,0);for(let i=0;i<=10;i++){const t=i/10,s=t*t*(3-2*t);g.addColorStop(t,`rgba(31,25,21,${(1-s).toFixed(3)})`)}
   x.fillStyle=g;x.fillRect(0,0,b,H);x.fillStyle='#1F1915';x.fillRect(0,0,a,H);
   ok(c.toDataURL('image/jpeg',.88))};im.onerror=()=>no(new Error('photo'));im.src=src})}
-const ERR={amount:'Bitte einen Betrag zwischen 10 und 500 € wählen.',buyer_name:'Bitte Ihren Namen angeben.',buyer_email:'Bitte eine gültige E‑Mail angeben.',recipient_email:'Bitte die E‑Mail der beschenkten Person prüfen.',photo:'Das Foto konnte nicht gelesen werden. Bitte JPG oder PNG wählen.',photo_size:'Das Foto ist zu groß.',not_configured:'Die Zahlung ist noch nicht eingerichtet. Bitte später erneut versuchen.'};
+const ERR={amount:'Bitte einen Betrag zwischen 10 und 500 € wählen.',buyer_name:'Bitte Ihren Namen angeben.',buyer_email:'Bitte eine gültige E‑Mail angeben.',recipient_email:'Bitte die E‑Mail der beschenkten Person prüfen.',photo:'Das Foto konnte nicht gelesen werden. Bitte JPG oder PNG wählen.',photo_size:'Das Foto ist zu groß.',quantity:'Bitte 1 bis 30 Gutscheine wählen.',not_configured:'Die Zahlung ist noch nicht eingerichtet. Bitte später erneut versuchen.'};
 $('buy').addEventListener('submit',async e=>{e.preventDefault();const d=$('done');const say=t=>{d.hidden=false;d.innerHTML=t};
   const mail=$('mail').value.trim(),name=$('name').value.trim(),gift=$('gift').checked,gmail=$('gmail').value.trim();
   if(!name)return say(ERR.buyer_name);
@@ -292,7 +307,7 @@ $('buy').addEventListener('submit',async e=>{e.preventDefault();const d=$('done'
   const btn=$('payBtn');btn.disabled=true;const label=btn.textContent;btn.textContent='Einen Moment …';d.hidden=true;
   try{
     const pic=photoCard;
-    const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json',apikey:ANON,Authorization:'Bearer '+ANON},body:JSON.stringify({amount,message:$('msg').value.trim(),buyer_name:name,buyer_email:mail,gift,recipient_name:$('gname').value.trim(),recipient_email:gmail,photo:pic})});
+    const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json',apikey:ANON,Authorization:'Bearer '+ANON},body:JSON.stringify({amount,quantity:qty,message:$('msg').value.trim(),buyer_name:name,buyer_email:mail,gift,recipient_name:$('gname').value.trim(),recipient_email:gmail,photo:pic})});
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.url){location.href=j.url;return}
     throw {code:j.error};

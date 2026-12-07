@@ -42,10 +42,13 @@ async function defaultImage() {
   return DEFAULT_IMG;
 }
 
-export async function buildVoucherPdf(v: VoucherPdf): Promise<Uint8Array> {
+// Eine Seite pro Gutschein; Schriften und Kartenbild werden nur einmal eingebettet.
+export async function buildVoucherPdf(input: VoucherPdf | VoucherPdf[]): Promise<Uint8Array> {
+  const list = Array.isArray(input) ? input : [input];
+  const v0 = list[0];
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
-  doc.setTitle(`Gutschein ${v.code}`); doc.setAuthor("VietBowl Potsdamer Platz");
+  doc.setTitle(list.length > 1 ? `${list.length} Gutscheine VietBowl` : `Gutschein ${v0.code}`); doc.setAuthor("VietBowl Potsdamer Platz");
   const emb = async (k: keyof typeof FONT_URLS, fb: StandardFonts) => {
     const b = await fontBytes(k); return b ? await doc.embedFont(b, { subset: k !== "display" }) : await doc.embedFont(fb);
   };
@@ -54,6 +57,10 @@ export async function buildVoucherPdf(v: VoucherPdf): Promise<Uint8Array> {
     semi: await emb("semibold", StandardFonts.HelveticaBold), bold: await emb("bold", StandardFonts.HelveticaBold),
   };
   const W = 595.28, H = 841.89, M = 45;
+  const bgImg = v0.photo
+    ? (v0.photo.type === "png" ? await doc.embedPng(v0.photo.bytes) : await doc.embedJpg(v0.photo.bytes))
+    : await doc.embedJpg(await defaultImage());
+  for (const v of list) {
   const p = doc.addPage([W, H]);
   const text = (s: string, x: number, y: number, size: number, font = F.reg, color = C.dark) => p.drawText(s, { x, y, size, font, color });
   const right = (s: string, xr: number, y: number, size: number, font = F.reg, color = C.dark) =>
@@ -89,9 +96,6 @@ export async function buildVoucherPdf(v: VoucherPdf): Promise<Uint8Array> {
   p.drawRectangle({ x: cx, y: cbot, width: cw, height: ctop - cbot, color: C.card, borderColor: C.line, borderWidth: 0.8 });
   // Kartenhintergrund über die ganze Karte, links in die Kartenfarbe auslaufend:
   // Kundenfoto (im Browser schon als 1280×800 mit Verlauf aufbereitet) oder die Sektgläser
-  const bgImg = v.photo
-    ? (v.photo.type === "png" ? await doc.embedPng(v.photo.bytes) : await doc.embedJpg(v.photo.bytes))
-    : await doc.embedJpg(await defaultImage());
   drawCover(bgImg, cx, cbot, cw, ctop - cbot, "right");
   const pad = 28;
   const amt = euro(v.value).replace(",00", "");
@@ -147,5 +151,7 @@ export async function buildVoucherPdf(v: VoucherPdf): Promise<Uint8Array> {
   right("potsdamerplatz@vietbowl.de", W - M, 62, 8.5, F.reg, C.grey);
   right("vietbowlmitte.de", W - M, 50, 8.5, F.reg, C.grey);
   right("Vietbowl Mitte GmbH", W - M, 38, 8.5, F.reg, C.grey);
+  if (list.length > 1) right(`Gutschein ${list.indexOf(v) + 1} von ${list.length}`, W - M, H - 96, 9, F.semi, C.gold);
+  }
   return await doc.save();
 }

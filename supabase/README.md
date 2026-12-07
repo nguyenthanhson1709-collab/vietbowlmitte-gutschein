@@ -8,5 +8,5 @@ Die Gutschein-Tabellen liegen im Supabase-Projekt **nha-hang-app** (ctjttdnkauhn
 - Rechte: wie die Tisch-App (`nh_bk_access` = Mitarbeiter mit PIN, `nh_bk_manage` = Chef sieht Übersicht)
 - Edge Function `gs-pin-login`: PIN-Anmeldung (Kopie von nh-bk-pin-login mit CORS für gutschein.vietbowlmitte.de)
 
-Migrationen: 050_gs_vouchers, 051_gs_revoke_helpers (angewendet am 30.11.2026).
+Migrationen: 050_gs_vouchers, 051_gs_revoke_helpers (angewendet am 30.11.2026), 052_gs_quantity (Anzahl pro Bestellung, Datei supabase/052_gs_quantity.sql).
 Testgutschein: VBM-TEST-2026 (50 €, source = test).
