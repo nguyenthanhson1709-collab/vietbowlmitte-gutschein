@@ -87,7 +87,7 @@ async function fulfil(orderId: string, sessionId: string, live: boolean) {
   if (!vs[0] && o.voucher_id) vs[0] = (await db.from("gs_vouchers").select("*").eq("id", o.voucher_id).single()).data; // ältere Bestellungen
   const today = berlinDay();
   const [y, m, d] = today.split("-");
-  const valid = `${+y + 2}-${m}-${d === "29" && m === "02" ? "28" : d}`;
+  const valid = `${+y + 3}-${m}-${d === "29" && m === "02" ? "28" : d}`;
   for (let i = 0; i < n; i++) {
     if (vs[i]) continue;
     const { data: code, error: cErr } = await db.rpc("gs_new_code");

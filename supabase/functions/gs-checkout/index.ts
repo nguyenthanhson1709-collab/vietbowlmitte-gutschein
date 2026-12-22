@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
     "line_items[0][price_data][currency]": "eur",
     "line_items[0][price_data][unit_amount]": String(Math.round(amount * 100)),
     "line_items[0][price_data][product_data][name]": `Gutschein ${euro} €`,
-    "line_items[0][price_data][product_data][description]": "VietBowl Potsdamer Platz · per E-Mail als PDF · 2 Jahre gültig",
+    "line_items[0][price_data][product_data][description]": "VietBowl Potsdamer Platz · per E-Mail als PDF · 3 Jahre gültig",
     success_url: `${SITE}/danke/?o=${id}`,
     cancel_url: `${SITE}/?abgebrochen=1`,
     expires_at: String(Math.floor(Date.now() / 1000) + 60 * 60),

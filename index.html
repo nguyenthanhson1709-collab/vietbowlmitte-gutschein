@@ -7,13 +7,13 @@
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Gutschein · VietBowl Potsdamer Platz</title>
-<meta name="description" content="Gutschein für VietBowl Potsdamer Platz online kaufen: Betrag wählen, eigenes Foto und Gruß hinzufügen, sofort als PDF per E-Mail. 2 Jahre gültig.">
+<meta name="description" content="Gutschein für VietBowl Potsdamer Platz online kaufen: Betrag wählen, eigenes Foto und Gruß hinzufügen, sofort als PDF per E-Mail. 3 Jahre gültig.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VietBowl Potsdamer Platz">
 <meta property="og:locale" content="de_DE">
 <meta property="og:url" content="https://gutschein.vietbowlmitte.de/">
 <meta property="og:title" content="Gutschein · VietBowl Potsdamer Platz">
-<meta property="og:description" content="Online kaufen, sofort als PDF per E-Mail. Mit eigenem Foto und Gruß. 2 Jahre gültig.">
+<meta property="og:description" content="Online kaufen, sofort als PDF per E-Mail. Mit eigenem Foto und Gruß. 3 Jahre gültig.">
 <meta property="og:image" content="https://gutschein.vietbowlmitte.de/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -139,7 +139,7 @@ input[type=checkbox]{accent-color:var(--red)}
   <section class="band"><div class="wrap shop">
     <div class="stick">
       <h1>Gutschein</h1>
-      <p class="lead">Betrag wählen, Motiv oder Foto und Gruß hinzufügen, mit Karte bezahlen. Der Gutschein kommt sofort als PDF per E‑Mail und ist 2 Jahre gültig. Teilweise einlösbar, der Restbetrag bleibt gültig.</p>
+      <p class="lead">Betrag wählen, Motiv oder Foto und Gruß hinzufügen, mit Karte bezahlen. Der Gutschein kommt sofort als PDF per E‑Mail und ist 3 Jahre gültig. Teilweise einlösbar, der Restbetrag bleibt gültig.</p>
       <div class="card" aria-label="Vorschau des Gutscheins"><svg id="cardSvg" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice"></svg></div>
     </div>
 
@@ -209,7 +209,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const eur=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const presets=[25,50,75,100,150,200];
 let amount=50;let qty=1;let photo=null;let photoCard=null;
-const VALID=(()=>{const d=new Date();d.setFullYear(d.getFullYear()+2);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'})})();
+const VALID=(()=>{const d=new Date();d.setFullYear(d.getFullYear()+3);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'})})();
 
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 seed=7;let qr='';for(let y=0;y<11;y++)for(let x=0;x<11;x++){const fin=(x<3&&y<3)||(x>7&&y<3)||(x<3&&y>7);if(fin||rnd()>.5)qr+=`<rect x="${x*6}" y="${y*6}" width="6" height="6"/>`}

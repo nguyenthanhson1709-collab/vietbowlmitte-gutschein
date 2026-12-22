@@ -90,7 +90,7 @@ agb = f'''<p>Diese Bedingungen gelten für den Kauf von Gutscheinen über gutsch
 <li>Eine Barauszahlung des Gutscheinwerts oder eines Restguthabens ist ausgeschlossen, soweit gesetzlich zulässig.</li>
 </ul>
 <h2>6. Gültigkeit</h2>
-<p>Der Gutschein ist zwei Jahre ab Kaufdatum gültig. Das Ablaufdatum steht auf dem Gutschein.</p>
+<p>Der Gutschein ist drei Jahre ab Kaufdatum gültig. Das Ablaufdatum steht auf dem Gutschein.</p>
 <h2>7. Verlust und Missbrauch</h2>
 <p>Wer den Code vorzeigt, kann den Gutschein einlösen. Bitte behandeln Sie den Code wie Bargeld. Bei Verlust können wir den Gutschein mit Nachweis der Bestellung sperren und ein noch vorhandenes Guthaben auf einen neuen Code übertragen, sofern er noch nicht eingelöst wurde.</p>
 <h2>8. Widerrufsrecht</h2>
