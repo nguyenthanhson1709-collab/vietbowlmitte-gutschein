@@ -1,4 +1,4 @@
-# Erzeugt /impressum, /agb, /widerruf, /datenschutz für gutschein.vietbowlmitte.de
+# Erzeugt /impressum, /agb, /widerruf, /datenschutz, /vertrag-widerrufen für gutschein.vietbowlmitte.de
 import os, re, html
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GF   = os.environ.get("GF",   "Nguyen Thanh Son")          # Geschäftsführer
@@ -42,6 +42,10 @@ p,li{{color:#E2D8CF}}a{{color:#FF9C33}}
 mark{{background:#F5CF4F;color:#15110E;padding:0 4px;border-radius:4px}}
 footer{{border-top:1px solid var(--line);padding:20px 16px;text-align:center;font-size:14px;color:var(--muted)}}
 footer a{{color:var(--muted)}}footer a[aria-current]{{color:var(--ink);text-decoration:none}}
+.wbtn{{display:inline-block;margin-top:12px;padding:8px 16px;border:1px solid var(--muted);border-radius:999px;color:var(--ink)!important;text-decoration:none;font-weight:600}}
+label{{display:block;font-weight:600;margin:16px 0 6px}}input{{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--herb);color:var(--ink);font:inherit}}
+button.go{{margin-top:22px;padding:14px 22px;border:0;border-radius:999px;background:var(--red);color:#15110E;font:700 16px Figtree,sans-serif;cursor:pointer}}button.go:disabled{{opacity:.6}}
+.err{{color:#FF8A7A}}
 </style>
 </head>
 <body>
@@ -52,7 +56,7 @@ footer a{{color:var(--muted)}}footer a[aria-current]{{color:var(--ink);text-deco
 <p class="stand">Stand: {STAND}</p>
 {body}
 </main>
-<footer>{nav}<br><a href="/">Zum Gutschein‑Shop</a></footer>
+<footer>{nav}<br><a href="/">Zum Gutschein‑Shop</a><br><a class="wbtn" href="/vertrag-widerrufen/">Vertrag widerrufen</a></footer>
 </body>
 </html>
 '''
@@ -114,7 +118,7 @@ widerruf = f'''<h2>Widerrufsbelehrung</h2>
 <p>Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*) / die Erbringung der folgenden Dienstleistung (*)</p>
 <p>Bestellt am (*) / erhalten am (*)<br>Name des/der Verbraucher(s)<br>Anschrift des/der Verbraucher(s)<br>Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)<br>Datum</p>
 <p>(*) Unzutreffendes streichen.</p></div>
-<p>Am einfachsten: eine kurze E‑Mail an {MAIL} mit Gutscheincode oder Bestellnummer.</p>'''
+<p>Am einfachsten: über den Button <a href="/vertrag-widerrufen/">„Vertrag widerrufen“</a> unten auf jeder Seite, oder eine kurze E‑Mail an {MAIL} mit Gutscheincode oder Bestellnummer.</p>'''
 
 datenschutz = f'''<h2>1. Verantwortlicher</h2>
 {ANBIETER}
@@ -134,7 +138,37 @@ datenschutz = f'''<h2>1. Verantwortlicher</h2>
 <h2>8. Foto‑Upload</h2>
 <p>Bitte laden Sie nur Fotos hoch, an denen Sie die Rechte haben und mit deren Nutzung abgebildete Personen einverstanden sind. Das Foto erscheint nur auf dem Gutschein und ist nicht öffentlich abrufbar.</p>'''
 
-for slug, title, body in [("impressum","Impressum",impressum),("agb","AGB",agb),("widerruf","Widerrufsbelehrung",widerruf),("datenschutz","Datenschutz",datenschutz)]:
+widerrufen = f'''<p>Hier können Sie Ihren Gutscheinkauf innerhalb von 14 Tagen widerrufen. Sie erhalten sofort eine Eingangsbestätigung per E‑Mail.</p>
+<form id="wf" novalidate>
+<label for="wn">Ihr Name</label><input id="wn" autocomplete="name" required maxlength="80">
+<label for="we">E‑Mail für die Bestätigung</label><input id="we" type="email" autocomplete="email" required maxlength="120">
+<label for="wr">Gutscheincode oder Bestellnummer</label><input id="wr" placeholder="VBM-XXXX-XXXX" required maxlength="40">
+<p class="stand" style="margin-top:8px">Steht in Ihrer E‑Mail und auf dem Gutschein‑PDF.</p>
+<p class="err" id="werr" hidden></p>
+<button class="go" id="wb" type="submit">Widerruf bestätigen</button>
+</form>
+<div class="box" id="wok" hidden><p><b>Ihr Widerruf ist eingegangen</b> (<span id="wat"></span>). Eine Bestätigung ist an Ihre E‑Mail‑Adresse unterwegs. Wir erstatten den Betrag innerhalb von 14 Tagen.</p></div>
+<p>Alternativ per E‑Mail an {MAIL} oder per Post an {FIRM}, {html.escape(ADDR)}. Details in der <a href="/widerruf/">Widerrufsbelehrung</a>.</p>
+<script>
+{{
+const $=id=>document.getElementById(id);
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0anR0ZG5rYXVobnliZm54Z2VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTYyMTQsImV4cCI6MjExMTA5MjIxNH0.PkVaUZ-S6ebQRRCge5SuI_4TMPCeKzvHsS0MR8sA040';
+$('wf').addEventListener('submit',async e=>{{
+  e.preventDefault();
+  const name=$('wn').value.trim(),email=$('we').value.trim(),ref=$('wr').value.trim();
+  const bad=!name?'Bitte Ihren Namen angeben.':!/^[^\s@]+@[^\s@]+\.[^\s@]{{2,}}$/.test(email)?'Bitte eine gültige E‑Mail angeben.':ref.length<6?'Bitte Gutscheincode oder Bestellnummer angeben.':'';
+  $('werr').hidden=!bad;$('werr').textContent=bad;if(bad)return;
+  $('wb').disabled=true;$('wb').textContent='Wird gesendet …';
+  try{{
+    const r=await fetch('https://ctjttdnkauhnybfnxgef.supabase.co/functions/v1/gs-widerruf',{{method:'POST',headers:{{'content-type':'application/json',apikey:ANON,Authorization:'Bearer '+ANON}},body:JSON.stringify({{name,email,ref}})}});
+    const j=await r.json();if(!r.ok||!j.ok)throw 0;
+    $('wf').hidden=true;$('wat').textContent=j.at;$('wok').hidden=false;
+  }}catch{{$('werr').hidden=false;$('werr').textContent='Das hat nicht geklappt. Bitte schreiben Sie uns an {MAIL}.';$('wb').disabled=false;$('wb').textContent='Widerruf bestätigen'}}
+}});
+}}
+</script>'''
+
+for slug, title, body in [("impressum","Impressum",impressum),("agb","AGB",agb),("widerruf","Widerrufsbelehrung",widerruf),("datenschutz","Datenschutz",datenschutz),("vertrag-widerrufen","Vertrag widerrufen",widerrufen)]:
     os.makedirs(f"{R}/{slug}", exist_ok=True)
     open(f"{R}/{slug}/index.html","w").write(page(slug,title,body))
 print("ok")
