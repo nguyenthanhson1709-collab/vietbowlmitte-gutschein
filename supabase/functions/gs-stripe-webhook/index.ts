@@ -4,6 +4,7 @@
 // Idempotent: Stripe darf dasselbe Event mehrmals schicken; Gutschein und Mail entstehen nur einmal.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildVoucherPdf, euro } from "./pdf.ts";
+import { buildBelegPdf } from "./beleg.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
@@ -41,7 +42,7 @@ async function brevo(payload: unknown) {
   if (!r.ok) throw new Error(`brevo ${r.status} ${(await r.text()).slice(0, 200)}`);
 }
 
-function mailHtml(o: any, vs: any[], forRecipient: boolean) {
+function mailHtml(o: any, vs: any[], forRecipient: boolean, beleg = false) {
   const v = vs[0], n = vs.length;
   const what = n > 1 ? `${n} Gutscheine über je <b>${euro(+v.value)}</b>` : `einen Gutschein über <b>${euro(+v.value)}</b>`;
   const hello = forRecipient ? (o.recipient_name || "") : o.buyer_name;
@@ -67,6 +68,7 @@ function mailHtml(o: any, vs: any[], forRecipient: boolean) {
 ${msg}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px">${rows}</table>
 <p style="margin:0 0 6px;font-size:14px;line-height:1.5;color:#4a4039">${n > 1 ? "Jede Seite im PDF ist ein eigener Gutschein mit eigenem QR-Code. Einfach ausdrucken oder auf dem Handy zeigen." : "Den Gutschein im Anhang einfach ausdrucken oder auf dem Handy zeigen."} Teileinlösung ist möglich, der Rest bleibt auf dem Gutschein.</p>
+${beleg ? `<p style="margin:12px 0 0;font-size:14px;line-height:1.5;color:#4a4039">Ihren Kaufbeleg finden Sie als zweites PDF im Anhang.</p>` : ""}
 </td></tr>
 <tr><td style="background:#faf6f1;padding:18px 28px;font-size:13px;line-height:1.6;color:#7a6e64">
 <b style="color:#211A15">${NAME}</b><br>${ADDRESS}<br>030 25931200 · <a href="mailto:${FROM}" style="color:#7a6e64">${FROM}</a><br>
@@ -127,8 +129,16 @@ async function fulfil(orderId: string, sessionId: string, live: boolean) {
   // 3) E-Mails
   const attachment = [{ name: n > 1 ? `Gutscheine-${n}x-${orderNo}.pdf` : `Gutschein-${v.code}.pdf`, content: b64(pdf) }];
   const sender = { name: NAME, email: FROM };
+  // Kaufbeleg nur an den Käufer. Scheitert er, geht der Gutschein trotzdem raus.
+  let beleg: { name: string; content: string }[] = [];
+  try {
+    const b = await buildBelegPdf({ orderNo, date: berlinDay(new Date(v.created_at)), quantity: n, value: +v.value, codes: vs.map((x) => x.code),
+      name: o.buyer_name, company: o.billing_company, address: o.billing_address, test: v.source === "test" });
+    await db.storage.from("gs-files").upload(`belege/${orderNo}.pdf`, b, { contentType: "application/pdf", upsert: true });
+    beleg = [{ name: `Kaufbeleg-${orderNo}.pdf`, content: b64(b) }];
+  } catch (e) { console.error("beleg", orderNo, e); }
   const subject = n > 1 ? `Ihre ${n} Gutscheine über je ${euro(+v.value)} – ${NAME}` : `Ihr Gutschein über ${euro(+v.value)} – ${NAME}`;
-  await brevo({ sender, replyTo: sender, to: [{ email: o.buyer_email, name: o.buyer_name }], subject, htmlContent: mailHtml(o, vs, false), attachment });
+  await brevo({ sender, replyTo: sender, to: [{ email: o.buyer_email, name: o.buyer_name }], subject, htmlContent: mailHtml(o, vs, false, beleg.length > 0), attachment: [...attachment, ...beleg] });
   if (o.gift && o.recipient_email && o.recipient_email !== o.buyer_email) {
     await brevo({ sender, replyTo: sender, to: [{ email: o.recipient_email, name: o.recipient_name || undefined }],
       subject: `${o.buyer_name} schenkt Ihnen ${n > 1 ? n + " Gutscheine" : "einen Gutschein"} – ${NAME}`, htmlContent: mailHtml(o, vs, true), attachment });
@@ -138,7 +148,7 @@ async function fulfil(orderId: string, sessionId: string, live: boolean) {
     const codes = vs.map((x) => x.code).join(", ");
     await brevo({ sender, to: [{ email: COPY, name: NAME }], replyTo: { email: o.buyer_email, name: o.buyer_name },
       subject: `[Gutschein verkauft] ${n > 1 ? n + " × " : ""}${euro(+v.value)} · ${n > 1 ? orderNo : v.code} · ${o.buyer_name}`,
-      htmlContent: `<p>Neuer Online-Kauf:</p><p><b>${n > 1 ? n + " × " : ""}${euro(+v.value)}</b>${n > 1 ? ` = ${euro(n * +v.value)}` : ""} · gültig bis ${dmy(v.valid_until)}<br>Codes: ${codes}<br>Käufer: ${esc(o.buyer_name)} (${esc(o.buyer_email)})${o.gift ? `<br>Beschenkt: ${esc(o.recipient_name || "")} (${esc(o.recipient_email || "")})` : ""}</p><p><a href="${SITE}/mitarbeiter/">Übersicht öffnen</a></p>` }).catch(() => {});
+      htmlContent: `<p>Neuer Online-Kauf:</p><p><b>${n > 1 ? n + " × " : ""}${euro(+v.value)}</b>${n > 1 ? ` = ${euro(n * +v.value)}` : ""} · gültig bis ${dmy(v.valid_until)}<br>Codes: ${codes}<br>Käufer: ${esc(o.buyer_name)} (${esc(o.buyer_email)})${o.billing_company ? `<br>Firma: ${esc(o.billing_company)}, ${esc(o.billing_address || "")}` : ""}${o.gift ? `<br>Beschenkt: ${esc(o.recipient_name || "")} (${esc(o.recipient_email || "")})` : ""}</p><p><a href="${SITE}/mitarbeiter/">Übersicht öffnen</a></p>` }).catch(() => {});
   }
   return "sent";
 }

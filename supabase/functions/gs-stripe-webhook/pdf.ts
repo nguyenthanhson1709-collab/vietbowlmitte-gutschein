@@ -23,7 +23,7 @@ const FONT_URLS = {
   bold: "https://gutschein.vietbowlmitte.de/fonts/BeVietnamPro-Bold.ttf",
 };
 const fontCache: Record<string, Uint8Array | null> = {};
-async function fontBytes(k: keyof typeof FONT_URLS) {
+export async function fontBytes(k: keyof typeof FONT_URLS) {
   if (k in fontCache) return fontCache[k];
   try { const r = await fetch(FONT_URLS[k]); fontCache[k] = r.ok ? new Uint8Array(await r.arrayBuffer()) : null; }
   catch { fontCache[k] = null; }

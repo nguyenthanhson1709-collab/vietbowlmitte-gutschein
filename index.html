@@ -177,6 +177,9 @@ input[type=checkbox]{accent-color:var(--red)}
       </div>
       <label class="check"><input type="checkbox" id="gift"> Gutschein direkt an die beschenkte Person senden</label>
       <div id="giftBox" class="row2" hidden><div><label class="l" for="gmail">E‑Mail der beschenkten Person</label><input id="gmail" type="email" placeholder="name@example.de"></div><div><label class="l" for="gname">Name der beschenkten Person</label><input id="gname" placeholder="z. B. Linh Nguyen"></div></div>
+      <label class="check"><input type="checkbox" id="firm"> Kaufbeleg auf eine Firma ausstellen</label>
+      <div id="firmBox" class="row2" hidden><div><label class="l" for="bco">Firma</label><input id="bco" autocomplete="organization" maxlength="120" placeholder="Muster GmbH"></div><div><label class="l" for="bad">Rechnungsadresse</label><input id="bad" autocomplete="street-address" maxlength="200" placeholder="Straße 1, 10785 Berlin"></div></div>
+      <div class="hint">Den Kaufbeleg erhalten Sie immer per E‑Mail. Er enthält keine MwSt., weil sie erst beim Einlösen anfällt.</div>
       <label class="check"><input type="checkbox" id="agb"> <span>Ich akzeptiere die <a href="/agb/" target="_blank">AGB</a> und habe die <a href="/widerruf/" target="_blank">Widerrufsbelehrung</a> und die <a href="/datenschutz/" target="_blank">Datenschutzhinweise</a> gelesen.</span></label>
       <button class="pay" id="payBtn" type="submit">Weiter zur Zahlung · 50,00 €</button>
       <div class="secure">Sichere Zahlung mit Stripe: Karte, Apple Pay, Google Pay, Klarna</div>
@@ -284,6 +287,7 @@ function clearPhoto(){photo=null;$('photo').value='';$('thumb').innerHTML=NOPHOT
 $('photoDel').addEventListener('click',()=>{clearPhoto();pickMotif(motif)});
 motifs();pickMotif('standard');
 $('gift').addEventListener('change',e=>{$('giftBox').hidden=!e.target.checked});
+$('firm').addEventListener('change',e=>{$('firmBox').hidden=!e.target.checked});
 const API='https://ctjttdnkauhnybfnxgef.supabase.co/functions/v1/gs-checkout';
 const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0anR0ZG5rYXVobnliZm54Z2VmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTYyMTQsImV4cCI6MjExMTA5MjIxNH0.PkVaUZ-S6ebQRRCge5SuI_4TMPCeKzvHsS0MR8sA040';
 const MAILRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -302,11 +306,13 @@ $('buy').addEventListener('submit',async e=>{e.preventDefault();const d=$('done'
   if(!name)return say(ERR.buyer_name);
   if(!MAILRE.test(mail))return say(ERR.buyer_email);
   if(gift&&!MAILRE.test(gmail))return say(ERR.recipient_email);
+  const firm=$('firm').checked,bco=$('bco').value.trim(),bad=$('bad').value.trim();
+  if(firm&&(!bco||!bad))return say('Bitte Firma und Rechnungsadresse für den Kaufbeleg angeben.');
   if(!$('agb').checked)return say('Bitte AGB und Widerrufsbelehrung bestätigen.');
   const btn=$('payBtn');btn.disabled=true;const label=btn.textContent;btn.textContent='Einen Moment …';d.hidden=true;
   try{
     const pic=photoCard;
-    const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json',apikey:ANON,Authorization:'Bearer '+ANON},body:JSON.stringify({amount,quantity:qty,message:$('msg').value.trim(),buyer_name:name,buyer_email:mail,gift,recipient_name:$('gname').value.trim(),recipient_email:gmail,photo:pic})});
+    const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json',apikey:ANON,Authorization:'Bearer '+ANON},body:JSON.stringify({amount,quantity:qty,message:$('msg').value.trim(),buyer_name:name,buyer_email:mail,gift,recipient_name:$('gname').value.trim(),recipient_email:gmail,billing_company:firm?bco:'',billing_address:firm?bad:'',photo:pic})});
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.url){location.href=j.url;return}
     throw {code:j.error};

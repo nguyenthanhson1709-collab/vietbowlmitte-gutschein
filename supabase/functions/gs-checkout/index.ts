@@ -1,5 +1,5 @@
 // Tạo đơn Gutschein + phiên thanh toán Stripe Checkout.
-// Body: { amount, quantity (1–30), message, buyer_name, buyer_email, gift, recipient_name, recipient_email, photo?: "data:image/jpeg;base64,..." }
+// Body: { amount, quantity (1–30), message, buyer_name, buyer_email, gift, recipient_name, recipient_email, billing_company?, billing_address?, photo?: "data:image/jpeg;base64,..." }
 // Trả { url } để trình duyệt chuyển sang trang thanh toán của Stripe.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -46,6 +46,8 @@ Deno.serve(async (req) => {
   const recipient_email = gift ? clean(b.recipient_email, 120).toLowerCase() : "";
   if (gift && !EMAIL.test(recipient_email)) return json({ error: "recipient_email" }, 400);
   const message = clean(b.message, 140);
+  const billing_company = clean(b.billing_company, 120);
+  const billing_address = clean(b.billing_address, 200);
 
   const id = crypto.randomUUID();
   let photo_path: string | null = null;
@@ -63,6 +65,7 @@ Deno.serve(async (req) => {
     id, restaurant_id: RID, amount, quantity, buyer_name, buyer_email, gift,
     recipient_name: recipient_name || null, recipient_email: recipient_email || null,
     message: message || null, photo_path,
+    billing_company: billing_company || null, billing_address: billing_address || null,
   });
   if (oErr) return json({ error: "server" }, 500);
 
